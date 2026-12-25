@@ -1,0 +1,17 @@
+# Kalpé Finance
+
+Application web multi-utilisateurs de suivi des dépenses (projet individuel, L3 ISD, BEM TECH).
+
+## Données
+
+Placer l'archive fournie `kalpe_datasets.zip` et la décompresser dans `data/` (jamais versionnée).
+
+## Installation
+
+À compléter.
+
+## Utilisation de l'IA
+
+| Outil | Usage | Parties concernées |
+|---|---|---|
+| Claude (Anthropic) | Préparation du dépôt, explications | Structure, .gitignore, README |
