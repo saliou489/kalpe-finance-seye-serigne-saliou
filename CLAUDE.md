@@ -10,7 +10,7 @@
 | Saliou | Seul décideur. Valide les règles de nettoyage et les choix de méthode. Doit pouvoir expliquer et modifier chaque ligne en soutenance. |
 | Pilotage (chat Claude) | Rédige les consignes dans `docs/consignes/`, vérifie les résultats, explique le code. |
 | Exécution (Claude Code, rôle par défaut) | Une consigne à la fois : code, tests, documentation, compte rendu. |
-| Relecture (nouvelle session Claude Code) | Seulement si Saliou écrit « Relecture » (§12). Ne modifie ni le code ni les tests. |
+| Relecture (session Claude Code séparée, son propre clone) | Aux trois points de contrôle (§12). Ne modifie ni le code ni les tests. |
 
 ### Déroulé d'une consigne
 1. Lire `docs/planning.md`, `docs/decisions.md`, `git log --oneline`, puis la consigne en entier.
@@ -108,6 +108,5 @@ CSV à virgules, UTF-8. Une valeur vide, une ligne absente ou une clé en double
 7. Deux questions que le jury pourrait poser sur ce code, avec la réponse courte
 
 ## 12. Session de relecture
-Deux points de contrôle : après EF1 à EF4 (avant `v0.1`) et avant `v1.0`. L'exécution est à l'arrêt pendant la relecture.
-Chercher ce qui coûte des points : cloisonnement, fuites (validation par utilisateur, futur dans la prévision ou le rejeu), format des 3 CSV, secrets ou données dans Git, installation depuis un clone neuf, code difficile à expliquer.
-Écrire seulement `docs/revues/RVxx.md` : verdict, bloquants (`fichier:ligne`, pourquoi, correction proposée), à améliorer, vérifié et correct.
+Session Claude Code séparée, dans son propre clone. Sa mission, sa grille et le format de son rapport : `docs/consignes/R00_mission_relecteur.md`.
+Trois passages : `RV01` le 28/12, `RV02` le 31/12, `RV03` le 01/01. Les rapports arrivent dans `docs/revues/` ; l'exécution ne corrige que ce que demande la consigne suivante.
