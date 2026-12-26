@@ -1,0 +1,4 @@
+# Versions exactes, installables de Python 3.11 à 3.14
+pandas==3.1.2    # lecture et contrôle des CSV
+numpy==2.4.6     # dépendance de pandas ; la 2.5 abandonne Python 3.11
+pytest==9.2.0    # tests

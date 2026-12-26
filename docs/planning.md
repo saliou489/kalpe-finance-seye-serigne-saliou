@@ -4,7 +4,7 @@ Tout terminé le **vendredi 1er janvier**. Samedi 2 et dimanche 3 : bouée de sa
 
 | Jour | Travail | Fini quand | Heures | Fait |
 |---|---|---|---|---|
-| Ven. 25/12 | Mise en place, audit des données | Anomalies comptées, règles proposées | 3 h | |
+| Ven. 25/12 | Mise en place, audit des données | Anomalies comptées, règles proposées | 3 h | ✔ |
 | Sam. 26/12 | Libre | | | |
 | Dim. 27/12 | Nettoyage, 3 constats ; Django, PostgreSQL, schéma, comptes | EF1, EF2 et tests | 6 h | |
 | Lun. 28/12 | Import des 3 formats, doublons, lignes rejetées ; relecture 1 | EF3, EF4, `v0.1` | 5 h 30 | |

@@ -1,0 +1,24 @@
+"""Constantes du projet : chemins, graine et seuils, réunis ici pour n'exister qu'à un seul endroit."""
+
+from pathlib import Path
+
+RACINE = Path(__file__).resolve().parent.parent
+DONNEES = RACINE / "data" / "kalpe_datasets"
+DOCS = RACINE / "docs"
+
+# Même graine partout, pour que les résultats soient reproductibles
+GRAINE = 42
+
+# Période annoncée par le README des données
+DATE_DEBUT = "2024-07-01"
+DATE_FIN = "2026-06-30"
+
+# Un montant est extrême au-delà de 20 fois la médiane de l'utilisateur
+SEUIL_EXTREME = 20
+
+# Un libellé désigne une seule catégorie s'il est fréquent et presque toujours classé pareil
+LIBELLE_MIN_LIGNES = 20
+LIBELLE_MIN_PART = 0.90
+
+# Un mot vu moins de 50 fois dans le train est sans doute mal orthographié
+MOT_RARE_MAX = 50

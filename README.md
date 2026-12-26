@@ -15,3 +15,4 @@ Placer l'archive fournie `kalpe_datasets.zip` et la décompresser dans `data/` (
 | Outil | Usage | Parties concernées |
 |---|---|---|
 | Claude (Anthropic) | Préparation du dépôt, explications | Structure, .gitignore, README |
+| Claude Code (Anthropic) | Écriture du code, des tests et de la documentation, à partir de consignes ; propositions de nettoyage soumises à validation | Audit des données (`ml/audit.py`, `ml/config.py`), `tests/test_audit.py`, `docs/` |
