@@ -34,3 +34,15 @@ FETES = ["Korité", "Tabaski", "Magal de Touba"]
 
 # Une fête qui tombe dans les 10 premiers jours se prépare surtout le mois d'avant
 FETE_DEBUT_DE_MOIS = 10
+
+# Modèle de catégorisation (D-17)
+MODELE = RACINE / "modeles" / "categorisation.joblib"
+PREDICTIONS = RACINE / "predictions"
+VALIDATION = DONNEES_PROPRES / "validation_croisee.csv"  # prédictions de la validation croisée
+GROUPES = 5  # groupes d'utilisateurs de la validation croisée
+COMMERCE_MIN_LIGNES = 10  # en dessous, un « nouveau commerce » est surtout un nom mal écrit
+ALPHA = 1e-6  # frein au par cœur : plus il est grand, plus le modèle reste simple
+PASSAGES = 12  # nombre de lectures du train
+POIDS_HORS_TEXTE = 0.5  # le montant et le sens aident, mais le libellé décide
+TRANCHES_PAR_DOUBLEMENT = 2  # deux tranches de montant entre 1 000 et 2 000 FCFA
+MIN_LIBELLES = 2  # un morceau vu une seule fois n'apprend rien d'utile sur un autre utilisateur

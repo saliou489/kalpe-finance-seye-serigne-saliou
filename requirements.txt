@@ -5,5 +5,8 @@ gunicorn==27.0.1          # serveur web : celui de Django est réservé au déve
 whitenoise==6.12.0        # sert la feuille de style quand DEBUG est désactivé, sans autre serveur
 pandas==3.1.2             # lecture et contrôle des CSV
 numpy==2.4.6              # dépendance de pandas ; la 2.5 abandonne Python 3.11
+scikit-learn==1.9.1       # modèle de catégorisation (D-17) ; la 1.10 abandonne Python 3.11
+scipy==1.17.1             # dépendance de scikit-learn ; la 1.18 abandonne Python 3.11
+joblib==1.6.0             # enregistre et relit le modèle ; dépendance de scikit-learn
 pytest==9.2.0             # tests
 pytest-django==4.14.0     # tests avec une base PostgreSQL jetable
