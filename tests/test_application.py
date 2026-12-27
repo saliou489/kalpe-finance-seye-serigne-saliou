@@ -30,23 +30,6 @@ def refuse_par_la_base(nom_contrainte):
     return pytest.raises(IntegrityError, match=nom_contrainte)
 
 
-# Sans mot de passe : le hachage est lent par sécurité, et seuls les tests de connexion en ont besoin
-@pytest.fixture
-def awa():
-    return get_user_model().objects.create_user("awa")
-
-
-@pytest.fixture
-def moussa():
-    return get_user_model().objects.create_user("moussa")
-
-
-@pytest.fixture
-def client_awa(client, awa):
-    client.force_login(awa)
-    return client
-
-
 # --- Comptes (EF1)
 
 

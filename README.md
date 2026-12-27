@@ -28,12 +28,26 @@ L'application est prête quand le terminal affiche `Listening at`. Ouvrir http:/
 
 Pour voir le cloisonnement : ouvrir une transaction de `awa`, copier son adresse, se connecter en `moussa` et la coller. La réponse est « Page introuvable » (404).
 
+### Essayer l'import
+
+Menu « Importer un relevé » : choisir un ou plusieurs fichiers CSV. Le format (Wave, Orange Money ou banque) est reconnu par le contenu.
+
+- `docs/fichiers_exemple/banque_avec_erreurs.csv` : relevé inventé, 2 opérations ajoutées et 11 lignes rejetées avec leur motif.
+- `tests/donnees/` : un relevé inventé et sain par format. Les deux fichiers Wave ont le mois de mars en commun, compté une seule fois.
+- « Mes imports » garde l'historique ; cliquer sur un fichier montre ses lignes rejetées.
+
 ### Tests
 
 Dans un second terminal, l'application étant lancée :
 
 ```
 docker compose exec app pytest
+```
+
+Contrôle des 40 relevés de `exports_bruts/`, si les données sont dans `data/` (dans PowerShell) :
+
+```
+docker compose run --rm -v "${PWD}/data:/projet/data:ro" app pytest -s tests/test_exports_bruts.py
 ```
 
 ## Données
@@ -55,4 +69,4 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/01_exploration.ipy
 |---|---|---|
 | Claude (Anthropic) | Préparation du dépôt, explications | Structure, .gitignore, README |
 | Claude Code (Anthropic) | Écriture du code, des tests et de la documentation, à partir de consignes ; propositions de nettoyage soumises à validation | Audit, nettoyage et exploration des données (`ml/audit.py`, `ml/nettoyage.py`, `ml/exploration.py`, `ml/libelles.py`, `ml/config.py`), `notebooks/01_exploration.ipynb`, `tests/test_audit.py`, `tests/test_nettoyage.py`, `tests/test_exploration.py`, `docs/` |
-| Claude Code (Anthropic) | Écriture de l'application, à partir de consignes | Docker, `app/` (comptes, schéma, transactions), `tests/test_application.py`, `docs/schema.md` |
+| Claude Code (Anthropic) | Écriture de l'application, à partir de consignes | Docker, `app/` (comptes, schéma, transactions, import des relevés), `tests/test_application.py`, `tests/test_releves.py`, `tests/test_import.py`, `tests/test_exports_bruts.py`, relevés inventés (`tests/donnees/`, `docs/fichiers_exemple/`), `docs/schema.md` |

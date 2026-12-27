@@ -50,3 +50,9 @@ dl { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.5rem; m
 dt { color: var(--discret); }
 dd { margin: 0; }
 .pages { display: flex; justify-content: center; gap: 1rem; margin: 1rem 0; }
+
+/* Imports */
+h2 { font-size: 1.125rem; margin: 0 0 .25rem; }
+.espace { margin-bottom: 1.5rem; }
+.erreur { color: var(--erreur); }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; }

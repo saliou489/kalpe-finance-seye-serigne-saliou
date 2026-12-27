@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block titre %}{{ i.nom_fichier }} · Kalpé Finance{% endblock %}
+{% block contenu %}
+<p><a href="{% url 'imports' %}">Retour à mes imports</a></p>
+<section class="carte espace">
+  <h1>{{ i.nom_fichier }}</h1>
+  <dl>
+    <dt>Importé le</dt><dd>{{ i.date_import|date:"d/m/Y à H:i" }}</dd>
+    <dt>Format reconnu</dt><dd>{{ i.source }}</dd>
+    <dt>Opérations ajoutées</dt><dd>{{ i.nb_ajoutees|intcomma }}</dd>
+    <dt>Doublons écartés</dt><dd>{{ i.nb_doublons|intcomma }}</dd>
+    <dt>Lignes rejetées</dt><dd>{{ i.nb_rejetees|intcomma }}</dd>
+  </dl>
+</section>
+{% if page.paginator.count %}
+<h2>Lignes rejetées</h2>
+<p class="discret">Ces lignes ne sont pas dans vos transactions. Le reste du fichier a été importé.</p>
+<div class="carte tableau">
+  <table>
+    <thead><tr><th class="nombre">Ligne</th><th>Motif</th><th>Contenu du fichier</th></tr></thead>
+    <tbody>
+      {% for r in page %}
+      <tr>
+        <td class="nombre">{{ r.numero_ligne }}</td>
+        <td>{{ r.motif }}</td>
+        <td><code>{{ r.contenu }}</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "depenses/_pages.html" %}
+{% endif %}
+{% endblock %}

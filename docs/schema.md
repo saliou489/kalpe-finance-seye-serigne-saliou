@@ -46,7 +46,7 @@ erDiagram
         bigint import_releve_id FK "facultatif"
         varchar source
         varchar reference_origine "vide pour la banque"
-        varchar cle_doublon
+        varchar cle_doublon "identifiant, ou clé calculée pour la banque"
         timestamptz date_heure
         varchar libelle
         varchar libelle_normalise
@@ -76,6 +76,7 @@ erDiagram
 
 - **Propriétaire** : chaque import, transaction, correction et plafond porte son utilisateur ; une ligne rejetée appartient à celui de son import.
 - **Unicité** : une transaction par (utilisateur, source, `cle_doublon`), un plafond par (utilisateur, catégorie).
+- **Clé de doublon** (D-13) : l'identifiant du relevé pour Wave et Orange Money ; date, sens, montant, rang et libellé pour la banque.
 - **Index** : (utilisateur, date) sur les transactions et les imports ; (utilisateur, libellé normalisé) sur les corrections, pour retrouver vite une préférence.
 - **Suppression** : une catégorie utilisée ne peut pas être supprimée ; effacer un import garde ses transactions, effacer un utilisateur efface ses données.
 - **Banque** : son relevé n'a ni référence ni heure. La référence reste vide, et la page n'affiche que le jour.

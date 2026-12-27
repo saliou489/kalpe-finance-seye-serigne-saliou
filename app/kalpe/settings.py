@@ -93,5 +93,11 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [DOSSIER_APP / "static"]
 STATIC_ROOT = DOSSIER_APP / "staticfiles"
 
+# Import des relevés. 1 Mo : environ 13 000 lignes, soit des années de relevés d'une personne.
+# Le nombre de lignes est limité aussi : 1 Mo de lignes minuscules occuperait le serveur plus de 30 s
+TAILLE_MAX_RELEVE_MO = 1
+LIGNES_MAX_RELEVE = 20_000
+LIGNES_PAR_LOT = 1000
+
 # Affichage
-TRANSACTIONS_PAR_PAGE = 50
+TRANSACTIONS_PAR_PAGE = 50  # vaut aussi pour les imports et les lignes rejetées

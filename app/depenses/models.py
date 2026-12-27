@@ -79,7 +79,7 @@ class Transaction(models.Model):
     import_releve = models.ForeignKey(Import, on_delete=models.SET_NULL, null=True, blank=True)
     source = models.CharField(max_length=20, choices=Source.choices)
     reference_origine = models.CharField(max_length=50, blank=True)  # vide pour la banque
-    cle_doublon = models.CharField(max_length=200)  # son calcul est décidé dans C05
+    cle_doublon = models.CharField(max_length=300)  # calculée par releves.cles_doublon (D-13)
     date_heure = models.DateTimeField()
     libelle = models.CharField("libellé", max_length=255)
     libelle_normalise = models.CharField(max_length=255)

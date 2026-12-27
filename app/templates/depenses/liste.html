@@ -23,14 +23,8 @@
     </tbody>
   </table>
 </div>
-{% if page.has_other_pages %}
-<nav class="pages" aria-label="Pages">
-  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Précédente</a>{% endif %}
-  <span class="discret">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
-  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Suivante</a>{% endif %}
-</nav>
-{% endif %}
+{% include "depenses/_pages.html" %}
 {% else %}
-<p class="carte">Aucune transaction pour le moment.</p>
+<p class="carte">Aucune transaction pour le moment. <a href="{% url 'importer' %}">Importer un relevé</a></p>
 {% endif %}
 {% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block titre %}Importer un relevé · Kalpé Finance{% endblock %}
+{% block contenu %}
+<h1>Importer un relevé</h1>
+{% if bilans %}
+<div class="carte tableau espace">
+  <table>
+    <thead>
+      <tr><th>Fichier</th><th>Format</th><th class="nombre">Ajoutées</th><th class="nombre">Doublons</th><th class="nombre">Rejetées</th></tr>
+    </thead>
+    <tbody>
+      {% for b in bilans %}
+      <tr>
+        {% if b.releve %}
+        <td><a href="{% url 'import' b.releve.id %}">{{ b.nom }}</a></td>
+        <td>{{ b.releve.source }}</td>
+        <td class="nombre">{{ b.releve.nb_ajoutees|intcomma }}</td>
+        <td class="nombre">{{ b.releve.nb_doublons|intcomma }}</td>
+        <td class="nombre{% if b.releve.nb_rejetees %} erreur{% endif %}">{{ b.releve.nb_rejetees|intcomma }}</td>
+        {% else %}
+        <td>{{ b.nom }}</td>
+        <td colspan="4" class="erreur">{{ b.erreur }}</td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p><a href="{% url 'transactions' %}">Voir mes transactions</a></p>
+{% endif %}
+<section class="carte">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div>
+      <label for="fichiers">Un ou plusieurs relevés</label>
+      <p class="helptext" id="aide">Wave, Orange Money ou banque, au format CSV, {{ taille_max }} Mo au maximum par fichier. Le format est reconnu tout seul.</p>
+      {% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
+      <input type="file" id="fichiers" name="fichiers" accept=".csv" aria-describedby="aide" multiple required>
+    </div>
+    <button>Importer</button>
+  </form>
+</section>
+{% endblock %}
