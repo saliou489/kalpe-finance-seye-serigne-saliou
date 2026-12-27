@@ -2,35 +2,35 @@
 
 ## Audit des anomalies
 
-L'audit (`python -m ml.audit`) applique une fonction testée par contrôle ; le détail chiffré est dans `docs/audit_anomalies.md`. Au moins une anomalie touche 48 572 des 423 495 lignes du train (11,5 %).
+L'audit (`python -m ml.audit`) applique une fonction testée par contrôle ; le détail chiffré est dans `docs/audit_anomalies.md`. Au moins une anomalie touche 48 597 des 423 495 lignes du train (11,5 %).
 
-- **Les plus gênantes** : 399 montants 100 fois trop grands, soit 9,0 % des dépenses pour 0,09 % des lignes ; au moins 4 173 étiquettes suspectes ; 4 193 lignes copiées.
+- **Les plus gênantes** : 399 montants 100 fois trop grands, soit 9,0 % des dépenses pour 0,09 % des lignes ; au moins 4 208 étiquettes suspectes ; 4 193 lignes copiées.
 - **Incomplètes** : 8 459 catégories et 2 116 libellés manquants.
 - **De forme** : 16 934 écritures de `source`, 12 688 dates JJ/MM/AAAA, 1 696 montants négatifs.
 - Les étiquettes fausses ne sautent pas aux yeux. Les corrections des utilisateurs et les types à catégorie unique donnent le même taux d'erreur : 1,4 %.
 - Le test ne présente aucune des anomalies vérifiables sans catégorie, seulement des variantes de libellés : aucune de ses lignes n'est retirée.
-- Traitement validé : corriger ce qui est certain, n'exclure que les copies, écarter du seul entraînement les lignes sans catégorie ou sans libellé (`docs/decisions.md`, D-02 à D-10).
+- Traitement validé : corriger ce qui est certain, n'exclure que les copies, écarter du seul entraînement les lignes sans catégorie ou sans libellé (`docs/decisions.md`, D-02 à D-10 et D-16).
 
 ## Nettoyage
 
-`python -m ml.nettoyage` applique les décisions D-02 à D-10, une fonction testée par règle ; le détail est dans `docs/nettoyage.md`. L'ordre compte : la catégorie est corrigée avant le montant, car une erreur de facteur 100 se juge par rapport à la catégorie. Les valeurs d'origine et la règle appliquée restent dans le fichier. Une catégorie fausse dont la bonne valeur reste inconnue est vidée, et la dépense est conservée pour la prévision.
+`python -m ml.nettoyage` applique les décisions D-02 à D-10 et D-16, une fonction testée par règle ; le détail est dans `docs/nettoyage.md`. L'ordre compte : la catégorie est corrigée avant le montant, car une erreur de facteur 100 se juge par rapport à la catégorie. Les valeurs d'origine et la règle appliquée restent dans le fichier. Une catégorie fausse dont la bonne valeur reste inconnue est vidée, et la dépense est conservée pour la prévision.
 
 | | Lignes | Catégories impossibles | Sans catégorie | Sans libellé | Montants x 100 | Utilisables pour apprendre |
 |---|---|---|---|---|---|---|
 | Avant | 423 495 | 3 348 | 8 459 | 2 116 | 399 | 412 958 (copies et erreurs comprises) |
-| Après | 419 302 | 0 | 6 715 | 2 069 | 0 | 410 548 |
+| Après | 419 302 | 0 | 6 686 | 2 069 | 0 | 410 577 |
 
 Limite : 20 lignes sans catégorie gardent un montant suspect, à revoir quand le modèle les aura classées.
 
 ## Constats pour le client
 
-Dépenses étudiées : 361 823 lignes, 3 364 millions de FCFA (`python -m ml.exploration`). Ne sont pas comptés 6 715 débits sans catégorie (91 millions). Données simulées : un lien n'est pas une cause prouvée.
+Dépenses étudiées : 361 852 lignes, 3 364 millions de FCFA (`python -m ml.exploration`). Ne sont pas comptés 6 686 débits sans catégorie (91 millions). Données simulées : un lien n'est pas une cause prouvée.
 
 | Constat | Chiffres | Conséquence pour l'application |
 |---|---|---|
 | **L'argent est éparpillé** | 513 utilisateurs sur 520 paient avec 4 moyens. Wave ne porte que 52,8 % des dépenses, Orange Money 32,9 %, la banque 8,8 %, les espèces 5,5 % | Import des 3 formats dans une seule vue (EF3) ; les espèces, sans relevé, restent hors de portée |
 | **Les dépenses montent les mois de fête** | Par rapport aux mois voisins : Korité +18 % les deux années, Magal +11 % et +13 %, Tabaski +11 % (2025) et +40 % (2026). FAMILLE et HABILL montent le plus à la Korité et à la Tabaski | Prévision qui tient compte du calendrier (EF7) |
-| **Les plafonds sont souvent dépassés** | Au moins un dépassement dans 94,0 % des couples utilisateur et mois, mais 37,1 % pour un plafond donné (EDUC 25,7 % à FACTURE 44,1 %) | Alerte avant le dépassement, par catégorie (EF8) |
+| **Les plafonds sont souvent dépassés** | Au moins un dépassement dans 94,0 % des couples utilisateur et mois, mais 37,1 % pour un plafond donné (EDUC 25,6 % à FACTURE 44,1 %) | Alerte avant le dépassement, par catégorie (EF8) |
 
 Tabaski 2025 tombe le 7 juin : la hausse se partage entre mai et juin. Sur ces deux mois, comparés à avril, elle est de 20,3 %, contre 21,8 % en 2026. Le taux de 94 % tient aussi aux plafonds eux-mêmes : environ 7 par personne, fixés presque au niveau de la dépense moyenne (médiane 1,08 fois).
 

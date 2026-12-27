@@ -6,19 +6,31 @@ from functools import lru_cache
 
 from ml import config
 
+# Retirés : les téléphones masqués (« 78*****34 ») et les nombres de 3 chiffres ou plus (compteurs).
+# Un numéro de 1 ou 2 chiffres reste : « Groupe Kane » et « Groupe Kane 3 » sont deux commerces (D-16)
+NUMEROS_SANS_INTERET = re.compile(r"\d*\*[\d*]*|\d{3,}")
+
+# Façon de payer, sans rapport avec le commerce : « CB Ets Thiam » et « Achat Ets Thiam » sont le même
+FACON_DE_PAYER = re.compile(r"^(?:paiement marchand|paiement|achat|cb) ")
+
 
 # Les mêmes libellés reviennent souvent ; la limite protège la mémoire du serveur, qui tourne longtemps
 @lru_cache(maxsize=config.LIBELLES_EN_CACHE)
 def normaliser_libelle(libelle):
-    """Retire casse, accents, chiffres et espaces en trop, pour comparer deux écritures."""
+    """Retire casse, accents, grands numéros et espaces en trop, pour comparer deux écritures."""
     texte = unicodedata.normalize("NFKD", libelle.lower())
     texte = "".join(c for c in texte if not unicodedata.combining(c))
-    return " ".join(re.sub(r"[\d*]+", " ", texte).split())
+    return " ".join(NUMEROS_SANS_INTERET.sub(" ", texte).split())
 
 
 def normaliser_colonne(colonne):
     """Normalise chaque libellé distinct une seule fois : bien plus rapide."""
     return colonne.map({texte: normaliser_libelle(texte) for texte in colonne.unique()})
+
+
+def nommer_commerce(colonne):
+    """Libellé normalisé sans la façon de payer : « CB ETS THIAM » devient « ets thiam »."""
+    return normaliser_colonne(colonne).str.replace(FACON_DE_PAYER, "", regex=True)
 
 
 def apprendre_categories_majoritaires(t, min_lignes=config.LIBELLE_MIN_LIGNES, min_part=config.LIBELLE_MIN_PART):

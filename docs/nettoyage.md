@@ -16,8 +16,8 @@
 | 4 | Catégorie vide remplie par une correction | 135 | T0014791 : «  » → « TRANSP » | D-07 |
 | 4 | Catégorie fausse corrigée par le type | 1 725 | T0000788 : « SANTE » → « TELECOM » | D-09 |
 | 4 | Catégorie vide remplie par le type | 2 504 | T0000020 : «  » → « FRAIS » | D-07 |
-| 5 | Catégorie fausse corrigée par le libellé | 1 408 | T0000317 : « FAMILLE » → « TRANSP » | D-09 |
-| 6 | Catégorie impossible pour le type, vidée | 938 | T0000187 : « FRAIS » → «  » | D-09 |
+| 5 | Catégorie fausse corrigée par le libellé | 1 484 | T0000317 : « FAMILLE » → « TRANSP » | D-09 |
+| 6 | Catégorie impossible pour le type, vidée | 909 | T0000187 : « FRAIS » → «  » | D-09 |
 | 6 | Loyer d'un hébergé, catégorie vidée | 30 | T0005086 : « LOGEM » → «  » | D-09 |
 | 7 | Montant divisé par 100 | 396 | T0002276 : « 230000 » → « 2300 » | D-06 |
 
@@ -33,13 +33,13 @@
 | Montants 100 fois trop grands | 399 | 0 |
 | Catégories impossibles pour le type | 3 348 | 0 |
 | Loyers d'hébergés | 190 | 0 |
-| Sans catégorie | 8 459 | 6 715 |
+| Sans catégorie | 8 459 | 6 686 |
 | Sans libellé | 2 116 | 2 069 |
-| Utilisables pour apprendre | 412 958 | 410 548 |
+| Utilisables pour apprendre | 412 958 | 410 577 |
 
 ## À savoir
 
-- Variantes de libellés (D-10) : toutes conservées telles quelles ; la normalisation ne sert qu'à comparer.
+- Variantes de libellés (D-10, D-16) : toutes conservées telles quelles ; la normalisation ne sert qu'à comparer.
 - Une catégorie connue par une correction n'est jamais modifiée par les règles suivantes.
 - Test : 64 465 lignes, aucune ligne retirée ni modifiée par les règles 1 et 2.
 - Colonnes ajoutées : `montant_origine`, `categorie_origine`, `regle_categorie`, `connue_par_correction`, `apprentissage`.

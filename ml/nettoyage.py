@@ -1,4 +1,4 @@
-"""Nettoyage du train : applique les décisions D-02 à D-10 et écrit docs/nettoyage.md.
+"""Nettoyage du train : applique les décisions D-02 à D-10 et D-16 et écrit docs/nettoyage.md.
 
 Lancement : python -m ml.nettoyage
 Une fonction par règle : elle reçoit un tableau et en renvoie un nouveau, sans modifier l'entrée.
@@ -112,6 +112,16 @@ def marquer_apprentissage(t):
     return t.assign(apprentissage=(t["categorie"] != "") & (t["libelle"] != ""))
 
 
+def etapes_finales(t, majoritaires, utilisateurs):
+    """Étapes 5 à 7 et colonne finale. À part, pour que l'évaluation les rejoue avec une règle apprise sans tricher."""
+    etapes = {"libelle": categorie_par_libelle(t, majoritaires)}
+    etapes["impossibles"] = vider_impossibles(etapes["libelle"])
+    etapes["loyers"] = vider_loyers_heberges(etapes["impossibles"], utilisateurs)
+    etapes["montants"] = corriger_montants_extremes(etapes["loyers"])
+    etapes["final"] = marquer_apprentissage(etapes["montants"])
+    return etapes
+
+
 def nettoyer(brut, corrections, utilisateurs):
     """Applique les règles dans l'ordre. Renvoie le tableau obtenu après chaque étape, pour pouvoir compter."""
     etapes = {"brut": brut}
@@ -124,12 +134,7 @@ def nettoyer(brut, corrections, utilisateurs):
     etapes["correction"] = categorie_par_correction(etapes["trace"], corrections)
     etapes["type"] = categorie_par_type(etapes["correction"])
     majoritaires = apprendre_categories_majoritaires(etapes["type"])
-    etapes["libelle"] = categorie_par_libelle(etapes["type"], majoritaires)
-    etapes["impossibles"] = vider_impossibles(etapes["libelle"])
-    etapes["loyers"] = vider_loyers_heberges(etapes["impossibles"], utilisateurs)
-    etapes["montants"] = corriger_montants_extremes(etapes["loyers"])
-    etapes["final"] = marquer_apprentissage(etapes["montants"])
-    return etapes
+    return etapes | etapes_finales(etapes["type"], majoritaires, utilisateurs)
 
 
 # --- Rapport ----------------------------------------------------------------
@@ -235,7 +240,7 @@ def ecrire_rapport(etapes, test, utilisateurs):
         "",
         "## À savoir",
         "",
-        "- Variantes de libellés (D-10) : toutes conservées telles quelles ; la normalisation ne sert qu'à comparer.",
+        "- Variantes de libellés (D-10, D-16) : toutes conservées telles quelles ; la normalisation ne sert qu'à comparer.",
         "- Une catégorie connue par une correction n'est jamais modifiée par les règles suivantes.",
         f"- Test : {audit.nombre(len(test))} lignes, {etat_test} par les règles 1 et 2.",
         "- Colonnes ajoutées : `montant_origine`, `categorie_origine`, `regle_categorie`, `connue_par_correction`, "

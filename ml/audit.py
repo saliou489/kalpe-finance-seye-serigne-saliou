@@ -444,7 +444,7 @@ def ecrire_variantes(train, test):
         ("Mot rare, faute de frappe probable (estimation)", lambda t: len(libelles_mot_rare(t, train))),
         ("Espace en trop", lambda t: len(libelles_espaces(t))),
         ("Libellés distincts", lambda t: t["libelle"].nunique()),
-        ("Libellés distincts sans casse, accents ni chiffres", lambda t: normaliser_colonne(t["libelle"]).nunique()),
+        ("Libellés distincts sans casse, accents ni grands numéros", lambda t: normaliser_colonne(t["libelle"]).nunique()),
     ]
     return [f"| {nom} | {nombre(mesure(train))} | {nombre(mesure(test))} |" for nom, mesure in mesures]
 
@@ -461,7 +461,7 @@ def ecrire_rapport(train, test, utilisateurs, budgets, corrections, categories):
         "# Audit des anomalies",
         "",
         "> Fichier généré par `python -m ml.audit` : ne pas le modifier à la main.",
-        "> Aucune donnée n'a été modifiée. Traitements validés par Saliou (`docs/decisions.md`, D-02 à D-10) et appliqués par `python -m ml.nettoyage`.",
+        "> Aucune donnée n'a été modifiée. Traitements validés par Saliou (`docs/decisions.md`, D-02 à D-10 et D-16) et appliqués par `python -m ml.nettoyage`.",
         "",
         f"Train : {nombre(len(train))} lignes, dont {nombre(len(uniques))} distinctes. Test : {nombre(len(test))} lignes. "
         f"Lignes du train touchées par au moins une anomalie : {nombre(len(touchees))} "

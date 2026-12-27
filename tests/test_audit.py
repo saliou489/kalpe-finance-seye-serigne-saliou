@@ -35,9 +35,20 @@ def test_lire_dates_met_le_jour_avant_le_mois():
     assert pd.isna(dates[2])
 
 
-def test_normaliser_libelle():
-    assert libelles.normaliser_libelle("  CAFÉ  Liberté 8 ") == "cafe liberte"
-    assert libelles.normaliser_libelle("Envoi 77*****40") == "envoi"
+@pytest.mark.parametrize("libelle, attendu", [
+    ("  CAFÉ  Liberté 8 ", "cafe liberte 8"),
+    ("Groupe Kane 3", "groupe kane 3"),  # un autre commerce que « Groupe Kane » (D-16)
+    ("Groupe Kane", "groupe kane"),
+    ("Forfait mensuel 5Go", "forfait mensuel 5go"),
+    ("Boutique 12", "boutique 12"),
+    ("Compteur 704", "compteur"),
+    ("Compteur 70624", "compteur"),
+    ("Envoi 78*****34", "envoi"),
+    ("envoi78*****34 loyer", "envoi loyer"),
+    ("Achat crédit 70***.", "achat credit ."),
+])
+def test_normaliser_libelle(libelle, attendu):
+    assert libelles.normaliser_libelle(libelle) == attendu
 
 
 # --- Identifiants et doublons
@@ -147,7 +158,7 @@ def test_categories_incompatibles_ignore_les_vides():
 
 def test_categories_minoritaires():
     # « Taxi » : 9 TRANSP contre 1 ALIM, donc fiable. « Envoi » : partagé, donc ambigu.
-    taxi = [{"libelle": f"TAXI {i}", "categorie": "TRANSP"} for i in range(9)]
+    taxi = [{"libelle": f"TAXI {100 + i}", "categorie": "TRANSP"} for i in range(9)]
     envoi = [{"libelle": "Envoi", "categorie": c} for c in ["ALIM", "FAMILLE"] * 5]
     t = transactions(*taxi, {"libelle": "taxi", "categorie": "ALIM"}, *envoi)
     assert ids(audit.categories_minoritaires(t, min_lignes=10, min_part=0.9)) == ["T10"]

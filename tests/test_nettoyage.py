@@ -86,7 +86,7 @@ def test_categorie_par_type_seulement_si_elle_est_unique():
 
 
 def test_apprendre_categories_majoritaires():
-    taxi = [{"libelle": f"TAXI {i}", "categorie": "TRANSP"} for i in range(19)]
+    taxi = [{"libelle": f"TAXI {100 + i}", "categorie": "TRANSP"} for i in range(19)]
     envoi = [{"libelle": "Envoi", "categorie": c} for c in ["ALIM", "RESTO"] * 10]
     vides = [{"libelle": "Taxi", "categorie": ""}] * 5  # ne comptent pas dans la part
     t = transactions(*taxi, {"libelle": "taxi", "categorie": "ALIM"}, *envoi, *vides, {"libelle": "Rare"})
@@ -97,7 +97,7 @@ def test_apprendre_categories_majoritaires():
 
 def test_categorie_par_libelle_ni_vide_ni_impossible():
     majoritaires = pd.Series({"taxi": "TRANSP", "tontine": "EPARGNE"})
-    t = transactions({"libelle": "TAXI 4"}, {"libelle": "Taxi", "categorie": ""},
+    t = transactions({"libelle": "TAXI 70624"}, {"libelle": "Taxi", "categorie": ""},
                      {"libelle": "Tontine"}, {"libelle": "Inconnu"})  # EPARGNE impossible chez un marchand
     propre = nettoyage.categorie_par_libelle(avec_trace(t), majoritaires)
     assert propre["categorie"].tolist() == ["TRANSP", "", "ALIM", "ALIM"]

@@ -17,6 +17,9 @@
 | D-13 | 27/12/2026 | Clé de doublon : Wave et Orange Money, **l'identifiant du relevé**. Banque, **date + libellé + montant + sens + rang** : le rang numérote les lignes identiques d'un même fichier | La banque ne donne aucun identifiant. Sans le rang, deux achats identiques le même jour n'en feraient plus qu'un. Limite : deux relevés bancaires dont l'un coupe une journée en deux | validée |
 | D-14 | 27/12/2026 | Import : une ligne ambiguë (montant négatif quand le sens est donné à part, centimes, date absurde) est **rejetée avec son motif** | L'utilisateur voit le problème ; deviner le cacherait | validée |
 | D-15 | 27/12/2026 | Import : une opération **datée dans le futur est rejetée** | Un relevé ne contient que des opérations passées ; une date fausse gênerait la prévision | validée |
+| D-16 | 27/12/2026 | Libellés, **remplace la partie « chiffres » de D-10** : garder les nombres de 1 ou 2 chiffres, retirer les nombres de 3 chiffres ou plus et les téléphones masqués (« 78*****34 ») | Le petit numéro distingue deux commerces : « Groupe Kane » est ALIM, « Groupe Kane 3 » est LOISIR. F1 macro en validation par utilisateur : 0,935 sans, 0,958 avec (essai du pilotage) | validée |
+| D-17 | 27/12/2026 | Modèle de catégorisation : **régression logistique** sur des morceaux de mots et des mots (TF-IDF), avec le montant et le sens ; **sans** le type d'opération ni la source | Rapide, explicable, donne un score de confiance. Le type n'apporte rien (0,957 avec ou sans) et manque dans les relevés Wave et banque | validée |
+| D-18 | 27/12/2026 | Modèle entraîné : **le versionner** dans `modeles/`, une seule fois, quand il est définitif (options ci-dessous) | Sans lui, un clone ne sait rien classer (EF5), et les données ne sont pas dans le dépôt | validée (option A) |
 
 ## Options pour les vrais choix
 
@@ -41,3 +44,9 @@
 **D-10, variantes de libellés**
 - A. Normaliser, puis laisser le modèle comparer des morceaux de mots, ce qui absorbe fautes et abréviations (**recommandé**, à mesurer le 29/12).
 - B. Corriger chaque faute avec un dictionnaire : plus long, et risque de confondre deux commerces.
+
+**D-18, modèle entraîné (21,9 Mo, compressé)**
+- A. Le versionner (**retenu**) : l'application classe dès le clone, sans données ni commande de plus. GitHub accepte jusqu'à 100 Mo par fichier. Mais chaque nouvelle version ajoute environ 22 Mo à l'historique, pour toujours : l'ajouter une fois, pas à chaque essai.
+- B. L'entraîner à l'installation : dépôt léger, mais il faut les données, le nettoyage et l'entraînement avant de pouvoir classer. Le démarrage devient plus long et plus fragile, or une application qui ne démarre pas vaut 0 sur 4.
+- C. Le joindre à une version GitHub, téléchargé au démarrage : dépôt léger, mais une étape de plus, qui échoue sans Internet.
+- À savoir : le modèle contient des morceaux de libellés du train (données synthétiques), pas les transactions. Il se relit avec la même version de scikit-learn, fixée dans `requirements.txt`.

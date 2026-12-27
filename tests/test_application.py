@@ -4,6 +4,7 @@ import importlib
 from datetime import datetime, timezone
 
 import pytest
+from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management import call_command
@@ -11,7 +12,7 @@ from django.db import IntegrityError, connection, transaction
 from django.db.models import ProtectedError
 from django.test import Client
 
-from depenses.models import Categorie, Plafond, Transaction
+from depenses.models import Categorie, Correction, Plafond, Transaction
 from kalpe import settings as reglages
 
 pytestmark = pytest.mark.django_db
@@ -204,3 +205,19 @@ def test_refus_de_demarrer_sans_secret_key(monkeypatch):
     monkeypatch.delenv("SECRET_KEY")
     with pytest.raises(ImproperlyConfigured, match="SECRET_KEY est absente"):
         importlib.reload(reglages)
+
+
+# --- Migration des libellés (D-16)
+
+
+def test_migration_recalcule_les_anciens_libelles(awa):
+    # Comme avant D-16 : le petit numéro avait été retiré
+    ancienne = creer_transaction(awa, "c1", libelle="Groupe Kane 3", libelle_normalise="groupe kane")
+    juste = creer_transaction(awa, "c2", libelle="Envoi 78*****34", libelle_normalise="envoi")
+    correction = Correction.objects.create(utilisateur=awa, transaction=ancienne, libelle_normalise="groupe kane",
+                                           categorie_initiale_id="ALIM", categorie_corrigee_id="LOISIR")
+    importlib.import_module("depenses.migrations.0004_libelles_normalises").recalculer(apps, None)
+    for objet in (ancienne, juste, correction):
+        objet.refresh_from_db()
+    assert (ancienne.libelle_normalise, juste.libelle_normalise) == ("groupe kane 3", "envoi")
+    assert correction.libelle_normalise == "groupe kane 3"
