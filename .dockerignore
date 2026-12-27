@@ -1,0 +1,10 @@
+# Rien de privé ni d'inutile dans l'image
+data/
+*.zip
+*.docx
+.env
+.git
+.venv
+**/__pycache__
+.pytest_cache
+notebooks/

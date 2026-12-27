@@ -13,6 +13,7 @@
 | D-09 | 26/12/2026 | Étiquettes fausses : **corriger** quand la bonne catégorie est connue, sinon traiter comme manquante (options ci-dessous) | Environ 1,4 % des étiquettes sont fausses, mesuré de deux façons | validée (option A, seuil 95 %) |
 | D-10 | 26/12/2026 | Variantes de libellés : **conserver** toutes les lignes ; retirer casse, accents, chiffres et espaces en trop pour comparer (options ci-dessous) | Le test contient les mêmes variantes : le modèle doit les supporter | validée |
 | D-11 | 26/12/2026 | Connexion directe à Wave et Orange Money : **hors projet**. Citée dans le rapport (limites et pistes) et à la soutenance (évolution future) ; le tableau de bord s'inspire du suivi mensuel des dépenses de Wave | Le cahier exclut les API réelles et toute donnée financière réelle | validée |
+| D-12 | 27/12/2026 | Fêtes dans la prévision : effet **par mois entier et par catégorie**, et non par jour. À trancher le 30/12 : juillet 2026 prépare-t-il le Magal du 2 août ? | Dans les données, la hausse couvre tout le mois, même après la fête (mars et mai 2026) ; les 11 jours de Ramadan de février 2026 ne montrent pas de hausse nette. Seul précédent d'une fête en début de mois : Tabaski du 7 juin 2025, hausse en mai et en juin | proposée |
 
 ## Options pour les vrais choix
 

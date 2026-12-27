@@ -1,4 +1,9 @@
 # Versions exactes, installables de Python 3.11 à 3.14
-pandas==3.1.2    # lecture et contrôle des CSV
-numpy==2.4.6     # dépendance de pandas ; la 2.5 abandonne Python 3.11
-pytest==9.2.0    # tests
+Django==5.2.20            # application web : comptes, sessions, ORM (D-01)
+psycopg[binary]==3.3.11   # dialogue entre Django et PostgreSQL ; « binary » évite de le compiler
+gunicorn==27.0.1          # serveur web : celui de Django est réservé au développement
+whitenoise==6.12.0        # sert la feuille de style quand DEBUG est désactivé, sans autre serveur
+pandas==3.1.2             # lecture et contrôle des CSV
+numpy==2.4.6              # dépendance de pandas ; la 2.5 abandonne Python 3.11
+pytest==9.2.0             # tests
+pytest-django==4.14.0     # tests avec une base PostgreSQL jetable

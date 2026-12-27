@@ -1,0 +1,2 @@
+# Le script de démarrage tourne sous Linux : des fins de ligne Windows le feraient échouer
+*.sh text eol=lf

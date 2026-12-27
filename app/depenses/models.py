@@ -1,0 +1,154 @@
+"""Tables de l'application. Les règles importantes sont posées dans la base, pas seulement dans le code."""
+
+from django.conf import settings
+from django.db import models
+from django.db.models import CheckConstraint, Index, Q, UniqueConstraint
+
+
+class DonneesUtilisateur(models.QuerySet):
+    def pour(self, utilisateur):
+        """Seul point d'accès des vues aux données : rien ne sort sans dire à qui elles appartiennent."""
+        return self.filter(utilisateur=utilisateur)
+
+
+# Valeurs identiques à celles des fichiers fournis
+class Source(models.TextChoices):
+    WAVE = "Wave", "Wave"
+    ORANGE_MONEY = "Orange Money", "Orange Money"
+    BANQUE = "Banque", "Banque"
+    ESPECES = "Espèces", "Espèces"
+
+
+class Categorie(models.Model):
+    class Type(models.TextChoices):
+        DEPENSE = "depense", "Dépense"
+        NEUTRE = "neutre", "Neutre"
+        REVENU = "revenu", "Revenu"
+
+    code = models.CharField(max_length=10, primary_key=True)
+    libelle = models.CharField("libellé", max_length=50)
+    type = models.CharField(max_length=10, choices=Type.choices)
+
+    class Meta:
+        constraints = [CheckConstraint(condition=Q(type__in=["depense", "neutre", "revenu"]), name="categorie_type_connu")]
+
+    def __str__(self):
+        return self.libelle
+
+
+class Import(models.Model):
+    """Un fichier de relevé importé, avec son bilan."""
+
+    # db_index=False, ici et plus bas : l'index (utilisateur, ...) de la table sert déjà à chercher par utilisateur
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, db_index=False)
+    source = models.CharField(max_length=20, choices=Source.choices)
+    nom_fichier = models.CharField(max_length=255)
+    date_import = models.DateTimeField(auto_now_add=True)
+    nb_ajoutees = models.PositiveIntegerField(default=0)
+    nb_doublons = models.PositiveIntegerField(default=0)
+    nb_rejetees = models.PositiveIntegerField(default=0)
+
+    objects = DonneesUtilisateur.as_manager()
+
+    class Meta:
+        indexes = [Index(fields=["utilisateur", "date_import"], name="import_utilisateur_date")]
+        constraints = [CheckConstraint(condition=Q(source__in=Source.values), name="import_source_connue")]
+
+
+class LigneRejetee(models.Model):
+    """Ligne d'un relevé refusée à l'import. Son propriétaire est celui de l'import."""
+
+    import_releve = models.ForeignKey(Import, on_delete=models.CASCADE, related_name="lignes_rejetees")
+    numero_ligne = models.PositiveIntegerField()
+    contenu = models.TextField()
+    motif = models.CharField(max_length=200)
+
+
+class Transaction(models.Model):
+    class Sens(models.TextChoices):
+        DEBIT = "debit", "Débit"
+        CREDIT = "credit", "Crédit"
+
+    class Origine(models.TextChoices):
+        MODELE = "modele", "Modèle"
+        CORRECTION = "correction", "Correction"
+        REGLE = "regle", "Règle"
+
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, db_index=False)
+    # Effacer la trace d'un import n'efface pas les opérations
+    import_releve = models.ForeignKey(Import, on_delete=models.SET_NULL, null=True, blank=True)
+    source = models.CharField(max_length=20, choices=Source.choices)
+    reference_origine = models.CharField(max_length=50, blank=True)  # vide pour la banque
+    cle_doublon = models.CharField(max_length=200)  # son calcul est décidé dans C05
+    date_heure = models.DateTimeField()
+    libelle = models.CharField("libellé", max_length=255)
+    libelle_normalise = models.CharField(max_length=255)
+    type_operation = models.CharField(max_length=30, blank=True)  # inconnu pour Wave et la banque
+    montant_fcfa = models.PositiveIntegerField()  # le signe est porté par « sens »
+    sens = models.CharField(max_length=6, choices=Sens.choices)
+
+    # PROTECT : une catégorie utilisée ne peut pas être supprimée. Vide tant que rien n'a classé l'opération
+    categorie = models.ForeignKey(Categorie, on_delete=models.PROTECT, null=True, blank=True)
+    score_confiance = models.FloatField(null=True, blank=True)
+    origine_categorie = models.CharField(max_length=10, choices=Origine.choices, blank=True)
+
+    objects = DonneesUtilisateur.as_manager()
+
+    class Meta:
+        # L'identifiant départage les dates égales : sinon une ligne pourrait changer de page
+        ordering = ["-date_heure", "-id"]
+        indexes = [Index(fields=["utilisateur", "date_heure"], name="transaction_utilisateur_date")]
+        constraints = [
+            UniqueConstraint(fields=["utilisateur", "source", "cle_doublon"], name="transaction_sans_doublon"),
+            CheckConstraint(condition=Q(montant_fcfa__gt=0), name="transaction_montant_positif"),
+            CheckConstraint(
+                condition=Q(score_confiance__isnull=True) | Q(score_confiance__gte=0, score_confiance__lte=1),
+                name="transaction_score_entre_0_et_1",
+            ),
+            CheckConstraint(condition=Q(source__in=Source.values), name="transaction_source_connue"),
+            CheckConstraint(condition=Q(sens__in=["debit", "credit"]), name="transaction_sens_connu"),
+            CheckConstraint(
+                condition=Q(origine_categorie__in=["", "modele", "correction", "regle"]),
+                name="transaction_origine_connue",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.libelle} ({self.montant_fcfa} FCFA)"
+
+    @property
+    def heure_connue(self):
+        """Le relevé de la banque ne donne que le jour : afficher 00:00 serait faux."""
+        return self.source != Source.BANQUE
+
+
+class Correction(models.Model):
+    """Catégorie changée par l'utilisateur : la mémoire de ses préférences."""
+
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, db_index=False)
+    transaction = models.ForeignKey(Transaction, on_delete=models.CASCADE)
+    libelle_normalise = models.CharField(max_length=255)
+    categorie_initiale = models.ForeignKey(Categorie, on_delete=models.PROTECT, related_name="+")
+    categorie_corrigee = models.ForeignKey(Categorie, on_delete=models.PROTECT, related_name="+")
+    date_correction = models.DateTimeField(auto_now_add=True)
+
+    objects = DonneesUtilisateur.as_manager()
+
+    class Meta:
+        indexes = [Index(fields=["utilisateur", "libelle_normalise"], name="correction_utilisateur_libelle")]
+
+
+class Plafond(models.Model):
+    """Montant à ne pas dépasser chaque mois dans une catégorie."""
+
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, db_index=False)
+    categorie = models.ForeignKey(Categorie, on_delete=models.PROTECT)
+    plafond_mensuel_fcfa = models.PositiveIntegerField()
+
+    objects = DonneesUtilisateur.as_manager()
+
+    class Meta:
+        constraints = [
+            UniqueConstraint(fields=["utilisateur", "categorie"], name="plafond_unique_par_categorie"),
+            CheckConstraint(condition=Q(plafond_mensuel_fcfa__gt=0), name="plafond_positif"),
+        ]
