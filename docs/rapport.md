@@ -21,3 +21,15 @@ L'audit (`python -m ml.audit`) applique une fonction testée par contrôle ; le 
 | Après | 419 302 | 0 | 6 715 | 2 069 | 0 | 410 548 |
 
 Limite : 20 lignes sans catégorie gardent un montant suspect, à revoir quand le modèle les aura classées.
+
+## Constats pour le client
+
+Dépenses étudiées : 361 823 lignes, 3 364 millions de FCFA (`python -m ml.exploration`). Ne sont pas comptés 6 715 débits sans catégorie (91 millions). Données simulées : un lien n'est pas une cause prouvée.
+
+| Constat | Chiffres | Conséquence pour l'application |
+|---|---|---|
+| **L'argent est éparpillé** | 513 utilisateurs sur 520 paient avec 4 moyens. Wave ne porte que 52,8 % des dépenses, Orange Money 32,9 %, la banque 8,8 %, les espèces 5,5 % | Import des 3 formats dans une seule vue (EF3) ; les espèces, sans relevé, restent hors de portée |
+| **Les dépenses montent les mois de fête** | Par rapport aux mois voisins : Korité +18 % les deux années, Magal +11 % et +13 %, Tabaski +11 % (2025) et +40 % (2026). FAMILLE et HABILL montent le plus à la Korité et à la Tabaski | Prévision qui tient compte du calendrier (EF7) |
+| **Les plafonds sont souvent dépassés** | Au moins un dépassement dans 94,0 % des couples utilisateur et mois, mais 37,1 % pour un plafond donné (EDUC 25,7 % à FACTURE 44,1 %) | Alerte avant le dépassement, par catégorie (EF8) |
+
+Tabaski 2025 tombe le 7 juin : la hausse se partage entre mai et juin. Sur ces deux mois, comparés à avril, elle est de 20,3 %, contre 21,8 % en 2026. Le taux de 94 % tient aussi aux plafonds eux-mêmes : environ 7 par personne, fixés presque au niveau de la dépense moyenne (médiane 1,08 fois).

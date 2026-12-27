@@ -23,3 +23,10 @@ LIBELLE_MIN_PART = 0.95
 
 # Un mot vu moins de 50 fois dans le train est sans doute mal orthographié
 MOT_RARE_MAX = 50
+
+# Exploration : graphiques et fêtes étudiées (noms du calendrier fourni)
+FIGURES = DOCS / "figures"
+FETES = ["Korité", "Tabaski", "Magal de Touba"]
+
+# Une fête qui tombe dans les 10 premiers jours se prépare surtout le mois d'avant
+FETE_DEBUT_DE_MOIS = 10

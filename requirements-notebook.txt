@@ -1,0 +1,5 @@
+# Outils d'exploration : inutiles à l'application. Versions exactes, installables de Python 3.11 à 3.14
+-r requirements.txt
+matplotlib==3.11.2   # graphiques de docs/figures/
+ipykernel==7.4.0     # moteur Python du notebook
+nbconvert==7.18.0    # exécute le notebook de bout en bout en ligne de commande
