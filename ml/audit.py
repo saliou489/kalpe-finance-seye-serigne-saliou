@@ -5,12 +5,11 @@ Chaque contrôle reçoit un tableau et renvoie les lignes concernées. Aucune do
 """
 
 import re
-import unicodedata
-from functools import lru_cache
 
 import pandas as pd
 
 from ml import config
+from ml.libelles import apprendre_categories_majoritaires, normaliser_colonne
 
 SOURCES = ["Wave", "Orange Money", "Banque", "Espèces"]
 
@@ -57,19 +56,6 @@ def lire_dates(colonne):
     iso = pd.to_datetime(colonne, format="%Y-%m-%d %H:%M:%S", errors="coerce")
     francais = pd.to_datetime(colonne, format="%d/%m/%Y %H:%M", errors="coerce")
     return iso.fillna(francais)
-
-
-@lru_cache(maxsize=None)  # les mêmes libellés reviennent dans plusieurs contrôles
-def normaliser_libelle(libelle):
-    """Retire casse, accents, chiffres et espaces en trop, pour comparer deux écritures."""
-    texte = unicodedata.normalize("NFKD", libelle.lower())
-    texte = "".join(c for c in texte if not unicodedata.combining(c))
-    return " ".join(re.sub(r"[\d*]+", " ", texte).split())
-
-
-def normaliser_colonne(colonne):
-    """Normalise chaque libellé distinct une seule fois : bien plus rapide."""
-    return colonne.map({texte: normaliser_libelle(texte) for texte in colonne.unique()})
 
 
 # --- Identifiants et doublons -----------------------------------------------
@@ -181,13 +167,8 @@ def categories_incompatibles(t):
 def categories_minoritaires(t, min_lignes=config.LIBELLE_MIN_LIGNES, min_part=config.LIBELLE_MIN_PART):
     """Lignes classées autrement que la quasi-totalité des lignes de même libellé."""
     connues = t[(t["categorie"] != "") & (t["libelle"] != "")]
-    libelle = normaliser_colonne(connues["libelle"])
-    comptes = connues.groupby([libelle, "categorie"]).size()
-    total = comptes.groupby(level=0).sum()
-    maximum = comptes.groupby(level=0).max()
-    dominante = comptes.groupby(level=0).idxmax().map(lambda cle: cle[1])
-    fiables = dominante[(total >= min_lignes) & (maximum / total >= min_part)]
-    attendue = libelle.map(fiables)
+    attendue = normaliser_colonne(connues["libelle"]).map(
+        apprendre_categories_majoritaires(connues, min_lignes, min_part))
     return connues[attendue.notna() & (connues["categorie"] != attendue)]
 
 
@@ -480,7 +461,7 @@ def ecrire_rapport(train, test, utilisateurs, budgets, corrections, categories):
         "# Audit des anomalies",
         "",
         "> Fichier généré par `python -m ml.audit` : ne pas le modifier à la main.",
-        "> Aucune donnée n'a été modifiée. Les propositions attendent la validation de Saliou (`docs/decisions.md`).",
+        "> Aucune donnée n'a été modifiée. Traitements validés par Saliou (`docs/decisions.md`, D-02 à D-10) et appliqués par `python -m ml.nettoyage`.",
         "",
         f"Train : {nombre(len(train))} lignes, dont {nombre(len(uniques))} distinctes. Test : {nombre(len(test))} lignes. "
         f"Lignes du train touchées par au moins une anomalie : {nombre(len(touchees))} "

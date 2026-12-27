@@ -1,0 +1,30 @@
+"""Libellés : une seule façon de les comparer, partagée par l'audit, le nettoyage et l'application."""
+
+import re
+import unicodedata
+from functools import lru_cache
+
+from ml import config
+
+
+@lru_cache(maxsize=None)  # les mêmes libellés reviennent dans plusieurs contrôles
+def normaliser_libelle(libelle):
+    """Retire casse, accents, chiffres et espaces en trop, pour comparer deux écritures."""
+    texte = unicodedata.normalize("NFKD", libelle.lower())
+    texte = "".join(c for c in texte if not unicodedata.combining(c))
+    return " ".join(re.sub(r"[\d*]+", " ", texte).split())
+
+
+def normaliser_colonne(colonne):
+    """Normalise chaque libellé distinct une seule fois : bien plus rapide."""
+    return colonne.map({texte: normaliser_libelle(texte) for texte in colonne.unique()})
+
+
+def apprendre_categories_majoritaires(t, min_lignes=config.LIBELLE_MIN_LIGNES, min_part=config.LIBELLE_MIN_PART):
+    """Table libellé normalisé -> catégorie, pour les seuls libellés fréquents et presque toujours classés pareil."""
+    connues = t[(t["categorie"] != "") & (t["libelle"] != "")]
+    comptes = connues.groupby([normaliser_colonne(connues["libelle"]), "categorie"]).size()
+    total = comptes.groupby(level=0).sum()
+    maximum = comptes.groupby(level=0).max()
+    dominante = comptes.groupby(level=0).idxmax().map(lambda cle: cle[1])
+    return dominante[(total >= min_lignes) & (maximum / total >= min_part)]

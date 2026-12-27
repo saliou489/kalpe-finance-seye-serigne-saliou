@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from ml import audit
+from ml import audit, libelles
 
 UTILISATEURS = pd.DataFrame({
     "user_id": ["U1", "U2"], "age": ["25", "30"], "logement": ["locataire", "hébergé"],
@@ -36,8 +36,8 @@ def test_lire_dates_met_le_jour_avant_le_mois():
 
 
 def test_normaliser_libelle():
-    assert audit.normaliser_libelle("  CAFÉ  Liberté 8 ") == "cafe liberte"
-    assert audit.normaliser_libelle("Envoi 77*****40") == "envoi"
+    assert libelles.normaliser_libelle("  CAFÉ  Liberté 8 ") == "cafe liberte"
+    assert libelles.normaliser_libelle("Envoi 77*****40") == "envoi"
 
 
 # --- Identifiants et doublons

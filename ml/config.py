@@ -4,6 +4,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 DONNEES = RACINE / "data" / "kalpe_datasets"
+DONNEES_PROPRES = RACINE / "data" / "propre"
 DOCS = RACINE / "docs"
 
 # Même graine partout, pour que les résultats soient reproductibles
@@ -18,7 +19,7 @@ SEUIL_EXTREME = 20
 
 # Un libellé désigne une seule catégorie s'il est fréquent et presque toujours classé pareil
 LIBELLE_MIN_LIGNES = 20
-LIBELLE_MIN_PART = 0.90
+LIBELLE_MIN_PART = 0.95
 
 # Un mot vu moins de 50 fois dans le train est sans doute mal orthographié
 MOT_RARE_MAX = 50
