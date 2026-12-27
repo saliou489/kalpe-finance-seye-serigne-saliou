@@ -7,7 +7,8 @@ from functools import lru_cache
 from ml import config
 
 
-@lru_cache(maxsize=None)  # les mêmes libellés reviennent dans plusieurs contrôles
+# Les mêmes libellés reviennent souvent ; la limite protège la mémoire du serveur, qui tourne longtemps
+@lru_cache(maxsize=config.LIBELLES_EN_CACHE)
 def normaliser_libelle(libelle):
     """Retire casse, accents, chiffres et espaces en trop, pour comparer deux écritures."""
     texte = unicodedata.normalize("NFKD", libelle.lower())

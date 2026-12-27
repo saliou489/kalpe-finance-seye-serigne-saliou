@@ -32,7 +32,7 @@ Pour voir le cloisonnement : ouvrir une transaction de `awa`, copier son adresse
 
 Menu « Importer un relevé » : choisir un ou plusieurs fichiers CSV. Le format (Wave, Orange Money ou banque) est reconnu par le contenu.
 
-- `docs/fichiers_exemple/banque_avec_erreurs.csv` : relevé inventé, 2 opérations ajoutées et 11 lignes rejetées avec leur motif.
+- `docs/fichiers_exemple/banque_avec_erreurs.csv` : relevé inventé, 2 opérations ajoutées et 12 lignes rejetées avec leur motif.
 - `tests/donnees/` : un relevé inventé et sain par format. Les deux fichiers Wave ont le mois de mars en commun, compté une seule fois.
 - « Mes imports » garde l'historique ; cliquer sur un fichier montre ses lignes rejetées.
 

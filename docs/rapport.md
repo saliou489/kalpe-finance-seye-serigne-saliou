@@ -48,7 +48,8 @@ L'application Django et PostgreSQL tournent dans deux conteneurs ; `docker compo
 Un lecteur par format, testé sans base. Le format se reconnaît aux noms de colonnes et à l'encodage, jamais au nom du fichier.
 
 - **Résultat** sur les 40 fichiers fournis (10 utilisateurs) : 2 087 lignes lues, 1 915 opérations, 172 doublons, tous en mars, aucun rejet. Un second import n'ajoute rien.
-- **Rejets** : une ligne fausse est écartée avec son numéro et son motif, le reste du fichier est importé. Rien n'est arrondi ni deviné.
+- **Rejets** : une ligne fausse est écartée avec son numéro et son motif, le reste du fichier est importé. Rien n'est arrondi ni deviné. Une opération datée après le jour de l'import est rejetée aussi (D-15).
 - **Doublons** : l'identifiant du relevé pour Wave et Orange Money ; pour la banque, qui n'en a pas, date, libellé, montant, sens et rang parmi les lignes identiques (D-13). PostgreSQL les écarte lui-même, même si deux imports passent en même temps.
 - **Durée** : 1 000 lignes en 0,3 s environ sur le PC de développement, sans la catégorisation.
 - Limite de D-13 : si deux relevés bancaires coupent une même journée, deux achats identiques répartis entre eux reçoivent le même rang ; le second est pris pour un doublon.
+- Limite pour Wave et Orange Money : seul l'identifiant est comparé. Une ligne de même identifiant mais de contenu différent est comptée comme doublon, sans signalement ; la première importée est gardée. Aucun cas parmi les 172 doublons fournis.

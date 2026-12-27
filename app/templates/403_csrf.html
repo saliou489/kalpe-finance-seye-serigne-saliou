@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block titre %}Page expirée · Kalpé Finance{% endblock %}
+{% block contenu %}
+<h1>Page expirée</h1>
+<p>Par sécurité, votre demande n'a pas été traitée : la page était ouverte depuis trop longtemps, ou vous avez changé de compte entre-temps.</p>
+<p><a href="{% url 'accueil' %}">Revenez à l'accueil</a>, puis recommencez.</p>
+{% endblock %}

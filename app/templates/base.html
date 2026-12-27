@@ -11,6 +11,7 @@
   <header>
     <div class="cadre">
       <a class="marque" href="{% url 'accueil' %}">Kalpé Finance</a>
+      {% block menu %}
       <nav>
         {% if user.is_authenticated %}
           <a href="{% url 'transactions' %}">Transactions</a>
@@ -26,6 +27,7 @@
           <a href="{% url 'inscription' %}">Inscription</a>
         {% endif %}
       </nav>
+      {% endblock %}
     </div>
   </header>
   <main class="cadre">

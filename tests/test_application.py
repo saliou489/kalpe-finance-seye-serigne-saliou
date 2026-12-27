@@ -9,6 +9,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.core.management import call_command
 from django.db import IntegrityError, connection, transaction
 from django.db.models import ProtectedError
+from django.test import Client
 
 from depenses.models import Categorie, Plafond, Transaction
 from kalpe import settings as reglages
@@ -155,6 +156,29 @@ def test_categorie_utilisee_non_supprimable(awa):
     creer_transaction(awa)
     with pytest.raises(ProtectedError):
         Categorie.objects.get(code="ALIM").delete()
+
+
+# --- Pages d'erreur
+
+
+def test_jeton_csrf_absent_page_en_francais(awa):
+    client = Client(enforce_csrf_checks=True)
+    client.force_login(awa)
+    reponse = client.post("/imports/nouveau/")
+    page = reponse.content.decode()
+    assert reponse.status_code == 403 and "Page expirée" in page and "CSRF" not in page
+
+
+def test_erreur_interne_page_sans_detail_technique(client_awa, monkeypatch):
+    def panne(*args, **kwargs):
+        raise RuntimeError("detail secret")
+
+    monkeypatch.setattr("depenses.views.mes_transactions", panne)
+    client_awa.raise_request_exception = False  # voir la page, comme un navigateur
+    reponse = client_awa.get("/transactions/")
+    page = reponse.content.decode()
+    assert reponse.status_code == 500 and "Un problème est survenu" in page
+    assert "detail secret" not in page and "Connexion" not in page
 
 
 # --- Démarrage

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titre %}Erreur · Kalpé Finance{% endblock %}
+{# Django affiche cette page sans savoir qui est connecté : un menu de visiteur tromperait #}
+{% block menu %}{% endblock %}
+{% block contenu %}
+<h1>Un problème est survenu</h1>
+<p>L'erreur vient de l'application, pas de vous. Réessayez dans un moment.</p>
+<p><a href="{% url 'accueil' %}">Retour à l'accueil</a></p>
+{% endblock %}

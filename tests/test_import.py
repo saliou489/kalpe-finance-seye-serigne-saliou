@@ -145,7 +145,7 @@ def test_plusieurs_fichiers_a_la_fois_et_nom_trompeur(client_awa, awa):
 def test_lignes_rejetees_listees_avec_leur_motif(client_awa, awa):
     envoyer(client_awa, ("exemple.csv", EXEMPLE.read_bytes()))
     bilan = Import.objects.pour(awa).get()
-    assert (bilan.nb_ajoutees, bilan.nb_doublons, bilan.nb_rejetees) == (2, 0, 11)
+    assert (bilan.nb_ajoutees, bilan.nb_doublons, bilan.nb_rejetees) == (2, 0, 12)
     page = client_awa.get(f"/imports/{bilan.id}/").content.decode()
     assert "Débit et crédit remplis" in page and "15/01/2026;Boutique Keur Fatou;dix mille;" in page
 
@@ -172,6 +172,17 @@ def test_fichier_refuse_message_clair_et_rien_d_enregistre(client_awa, settings,
 
 def test_envoi_sans_fichier(client_awa):
     assert "Choisissez au moins un fichier" in client_awa.post("/imports/nouveau/").content.decode()
+
+
+def test_trop_de_fichiers_message_clair_et_limite_affichee(client_awa, settings):
+    settings.DATA_UPLOAD_MAX_NUMBER_FILES = 2
+    assert "2 fichiers au maximum par envoi" in client_awa.get("/imports/nouveau/").content.decode()
+    banque = (DONNEES / "banque.csv").read_bytes()
+    reponse = envoyer(client_awa, *[(f"{i}.csv", banque) for i in range(3)])
+    page = reponse.content.decode()
+    assert reponse.status_code == 400 and "Trop de fichiers" in page and "2 fichiers au maximum" in page
+    assert not Import.objects.exists()
+    assert envoyer(client_awa, *[(f"{i}.csv", banque) for i in range(2)]).status_code == 200  # la limite est permise
 
 
 def test_import_d_un_autre_introuvable(client_awa, awa, moussa):

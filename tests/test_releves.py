@@ -1,7 +1,7 @@
 """Lecteurs de relevés (EF3) et clés de doublon (D-13), sans base ni Django."""
 
 import codecs
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -92,6 +92,7 @@ def test_fichier_d_exemple_une_ligne_fausse_par_motif():
         (14, "Débit et crédit remplis"),
         (15, "Débit et crédit vides"),
         (16, "Nombre de colonnes incorrect"),
+        (17, "Date dans le futur"),
     ]
     assert releve.rejets[3].contenu == "15/01/2026;Boutique Keur Fatou;dix mille;"
 
@@ -112,6 +113,20 @@ def test_autres_motifs(entete, ligne, encodage, motif):
     # L'en-tête garde l'encodage de son format ; seule la ligne peut être abîmée
     contenu = entete.encode("cp1252" if entete == ORANGE else "utf-8") + ligne.encode(encodage)
     assert [r.motif for r in lire_releve(contenu).rejets] == [motif]
+
+
+@pytest.mark.parametrize("jour, motifs", [("09", []), ("10", []), ("11", ["Date dans le futur"])])
+@pytest.mark.parametrize("entete, ligne, encodage", [
+    (WAVE, "WV1,2026-03-{}T23:59:59Z,Taxi,-500,XOF", "utf-8"),
+    (ORANGE, "OM1;{}/03/2026 23:59;retrait;Agent;Débit;500 FCFA", "cp1252"),
+    (BANQUE, "{}/03/2026;Taxi;500,00;", "utf-8"),
+])
+def test_date_future_rejetee_au_jour_pres(entete, ligne, encodage, jour, motifs):
+    """Hier et aujourd'hui (même à 23 h 59) sont acceptés, demain est rejeté (D-15)."""
+    contenu = (entete + ligne.format(jour)).encode(encodage)
+    releve = lire_releve(contenu, aujourd_hui=date(2026, 3, 10))
+    assert [r.motif for r in releve.rejets] == motifs
+    assert len(releve.operations) == 1 - len(motifs)
 
 
 def test_guillemet_oublie_ne_touche_pas_les_lignes_suivantes():

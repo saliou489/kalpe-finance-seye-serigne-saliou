@@ -21,6 +21,10 @@ SEUIL_EXTREME = 20
 LIBELLE_MIN_LIGNES = 20
 LIBELLE_MIN_PART = 0.95
 
+# Libellés gardés en mémoire (environ 44 Mo). Le train et le test en ont 163 702 différents :
+# un cache plus petit que cela se viderait avant de resservir
+LIBELLES_EN_CACHE = 200_000
+
 # Un mot vu moins de 50 fois dans le train est sans doute mal orthographié
 MOT_RARE_MAX = 50
 

@@ -15,6 +15,8 @@
 | D-11 | 26/12/2026 | Connexion directe à Wave et Orange Money : **hors projet**. Citée dans le rapport (limites et pistes) et à la soutenance (évolution future) ; le tableau de bord s'inspire du suivi mensuel des dépenses de Wave | Le cahier exclut les API réelles et toute donnée financière réelle | validée |
 | D-12 | 27/12/2026 | Fêtes dans la prévision : effet **par mois entier et par catégorie**, et non par jour. À trancher le 30/12 : juillet 2026 prépare-t-il le Magal du 2 août ? | Dans les données, la hausse couvre tout le mois, même après la fête (mars et mai 2026) ; les 11 jours de Ramadan de février 2026 ne montrent pas de hausse nette. Seul précédent d'une fête en début de mois : Tabaski du 7 juin 2025, hausse en mai et en juin | proposée |
 | D-13 | 27/12/2026 | Clé de doublon : Wave et Orange Money, **l'identifiant du relevé**. Banque, **date + libellé + montant + sens + rang** : le rang numérote les lignes identiques d'un même fichier | La banque ne donne aucun identifiant. Sans le rang, deux achats identiques le même jour n'en feraient plus qu'un. Limite : deux relevés bancaires dont l'un coupe une journée en deux | validée |
+| D-14 | 27/12/2026 | Import : une ligne ambiguë (montant négatif quand le sens est donné à part, centimes, date absurde) est **rejetée avec son motif** | L'utilisateur voit le problème ; deviner le cacherait | validée |
+| D-15 | 27/12/2026 | Import : une opération **datée dans le futur est rejetée** | Un relevé ne contient que des opérations passées ; une date fausse gênerait la prévision | validée |
 
 ## Options pour les vrais choix
 

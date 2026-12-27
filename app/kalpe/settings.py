@@ -98,6 +98,7 @@ STATIC_ROOT = DOSSIER_APP / "staticfiles"
 TAILLE_MAX_RELEVE_MO = 1
 LIGNES_MAX_RELEVE = 20_000
 LIGNES_PAR_LOT = 1000
+DATA_UPLOAD_MAX_NUMBER_FILES = 100  # réglage de Django : au-delà, il refuse l'envoi entier
 
 # Affichage
 TRANSACTIONS_PAR_PAGE = 50  # vaut aussi pour les imports et les lignes rejetées

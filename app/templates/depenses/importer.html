@@ -34,7 +34,7 @@
     {% csrf_token %}
     <div>
       <label for="fichiers">Un ou plusieurs relevés</label>
-      <p class="helptext" id="aide">Wave, Orange Money ou banque, au format CSV, {{ taille_max }} Mo au maximum par fichier. Le format est reconnu tout seul.</p>
+      <p class="helptext" id="aide">Wave, Orange Money ou banque, au format CSV, {{ taille_max }} Mo au maximum par fichier, {{ fichiers_max }} fichiers au maximum par envoi. Le format est reconnu tout seul.</p>
       {% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
       <input type="file" id="fichiers" name="fichiers" accept=".csv" aria-describedby="aide" multiple required>
     </div>

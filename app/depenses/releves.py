@@ -199,8 +199,12 @@ def reconnaitre_format(lignes):
     raise FichierRefuse("Format non reconnu : ce n'est pas un relevé Wave, Orange Money ou banque.")
 
 
-def lire_releve(contenu):
-    """Lit les octets d'un relevé. Lève FichierRefuse si rien n'est exploitable."""
+def lire_releve(contenu, aujourd_hui=None):
+    """Lit les octets d'un relevé. Lève FichierRefuse si rien n'est exploitable.
+
+    aujourd_hui : date du jour. Les tests la choisissent ; sans elle, l'horloge la donne.
+    """
+    aujourd_hui = aujourd_hui or datetime.now(timezone.utc).date()  # UTC, donc l'heure de Dakar
     contenu = contenu.removeprefix(codecs.BOM_UTF8)
     if not contenu.strip():
         raise FichierRefuse("Le fichier est vide.")
@@ -213,7 +217,11 @@ def lire_releve(contenu):
         if not ligne.strip():
             continue  # ligne blanche, souvent en fin de fichier : aucune opération n'est perdue
         try:
-            releve.operations.append(fmt.lire(decouper(ligne, fmt)))
+            operation = fmt.lire(decouper(ligne, fmt))
+            # Au jour près : la banque ne donne pas d'heure, et un relevé du jour même est permis (D-15)
+            if operation.date_heure.date() > aujourd_hui:
+                raise LigneInvalide("Date dans le futur")
+            releve.operations.append(operation)
         except LigneInvalide as erreur:
             releve.rejets.append(Rejet(numero, ligne.decode(fmt.encodage, errors="replace"), str(erreur)))
     if not releve.operations and not releve.rejets:

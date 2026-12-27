@@ -4,6 +4,7 @@ Aucune vue n'appelle Transaction.objects ni Import.objects autrement que par .po
 """
 
 from django.conf import settings
+from django.core.exceptions import TooManyFilesSent
 from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
@@ -70,8 +71,20 @@ def importer(request):
     # Le bilan s'affiche sans redirection : recharger la page renvoie les fichiers, mais n'ajoute que des doublons
     bilans = [importer_fichier(request.user, f) for f in request.FILES.getlist("fichiers")]
     erreur = "Choisissez au moins un fichier." if request.method == "POST" and not bilans else ""
-    contexte = {"bilans": bilans, "erreur": erreur, "taille_max": settings.TAILLE_MAX_RELEVE_MO}
+    contexte = {
+        "bilans": bilans,
+        "erreur": erreur,
+        "taille_max": settings.TAILLE_MAX_RELEVE_MO,
+        "fichiers_max": settings.DATA_UPLOAD_MAX_NUMBER_FILES,
+    }
     return render(request, "depenses/importer.html", contexte)
+
+
+def demande_refusee(request, exception):
+    """Page 400. Django compte les fichiers avant d'appeler importer() : le message ne peut venir que d'ici."""
+    trop_de_fichiers = isinstance(exception, TooManyFilesSent)
+    contexte = {"fichiers_max": settings.DATA_UPLOAD_MAX_NUMBER_FILES if trop_de_fichiers else None}
+    return render(request, "400.html", contexte, status=400)
 
 
 @require_safe
