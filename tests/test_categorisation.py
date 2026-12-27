@@ -1,13 +1,15 @@
-"""Baseline, modèle, validation par utilisateur, sur de petits tableaux écrits ici."""
+"""Baseline, modèle, validation par utilisateur et fichier noté, sur de petits tableaux écrits ici."""
 
 import joblib
 import pandas as pd
 import pytest
 
-from ml import categorisation, evaluer, regles
+from ml import categorisation, config, erreurs, evaluer, regles
 
 CODES = {"ALIM", "RESTO", "TRANSP", "LOGEM", "FACTURE", "TELECOM", "SANTE", "EDUC", "LOISIR", "HABILL", "FAMILLE",
          "FRAIS", "EPARGNE", "RETRAIT", "REVENU"}
+CSV_NOTE = config.PREDICTIONS / "categories_test.csv"
+TEST_FOURNI = config.DONNEES / "transactions_test.csv"
 UTILISATEURS = pd.DataFrame({"user_id": [f"U{i}" for i in range(6)], "logement": "locataire"})
 
 
@@ -117,3 +119,31 @@ def test_cacher_un_commerce_cache_aussi_ses_variantes():
 def test_f1_macro_ignore_les_etiquettes_vides():
     evalue = pd.DataFrame({"sans_regle": ["ALIM", "RESTO", ""], "modele": ["ALIM", "RESTO", "ALIM"]})
     assert evaluer.f1_macro(evalue, "sans_regle", "modele") == 1
+
+
+# --- Causes d'erreur
+
+def test_grouper_causes_ignore_les_bonnes_reponses():
+    v = pd.DataFrame([("envoi", 0.5), ("transfert a fatou s.", 0.99), ("station shop baobab yoff", 0.6),
+                      ("taxi", 0.99), ("keu rbabacar", 0.6), ("transfert a awa s. loyer", 0.6), ("envoi", 0.5)],
+                     columns=["commerce", "score"]).assign(juste=[False] * 6 + [True])
+    assert erreurs.grouper_causes(v).tolist() == [erreurs.ENVOI, erreurs.ENVOI, erreurs.MIXTE, erreurs.ETIQUETTE,
+                                                  erreurs.DEFORME, erreurs.DEFORME]
+
+
+# --- Fichier noté
+
+def test_format_de_categories_test():
+    assert CSV_NOTE.read_bytes().startswith(b"transaction_id,categorie_predite\n")  # ni BOM, ni autre séparateur
+    p = pd.read_csv(CSV_NOTE, dtype=str, keep_default_na=False, encoding="utf-8")
+    assert list(p.columns) == ["transaction_id", "categorie_predite"]
+    assert len(p) == 64465
+    assert p["transaction_id"].is_unique
+    assert set(p["categorie_predite"]) <= CODES  # une valeur vide n'est pas un code
+
+
+@pytest.mark.skipif(not TEST_FOURNI.is_file(), reason="data/ absent : contrôle à lancer sur le PC")
+def test_memes_identifiants_que_le_test_et_dans_le_meme_ordre():
+    predits, fournis = [pd.read_csv(f, dtype=str, usecols=["transaction_id"], encoding="utf-8")["transaction_id"]
+                        for f in (CSV_NOTE, TEST_FOURNI)]
+    assert predits.tolist() == fournis.tolist()

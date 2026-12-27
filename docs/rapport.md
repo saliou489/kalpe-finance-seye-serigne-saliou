@@ -34,6 +34,20 @@ Dépenses étudiées : 361 852 lignes, 3 364 millions de FCFA (`python -m ml.exp
 
 Tabaski 2025 tombe le 7 juin : la hausse se partage entre mai et juin. Sur ces deux mois, comparés à avril, elle est de 20,3 %, contre 21,8 % en 2026. Le taux de 94 % tient aussi aux plafonds eux-mêmes : environ 7 par personne, fixés presque au niveau de la dépense moyenne (médiane 1,08 fois).
 
+## Catégorisation
+
+Détail dans `docs/evaluation_categorisation.md` et `notebooks/02_categorisation.ipynb`. Validation par utilisateur (GroupKFold, 5 groupes), sans fuite : la règle du libellé, le vocabulaire et le modèle sont réappris dans chaque groupe.
+
+| F1 macro | Baseline, mots-clés | Modèle |
+|---|---|---|
+| Utilisateurs jamais vus | 0,866 | **0,956** |
+| Et 22 % de commerces jamais vus, comme dans le test | 0,866 | **0,939** |
+
+- **Modèle** (D-17) : régression logistique sur des morceaux de mots, des mots, le montant et le sens. Le type d'opération n'apporte rien et manque dans les relevés Wave et banque. Garder les petits numéros (D-16) fait gagner 0,025.
+- **Erreurs** (4,0 % des lignes) : envoi sans motif 42 %, commerce à plusieurs activités 32 % (« Station Shop Baobab » : carburant ou repas), nom déformé 14 %, étiquette sans doute fausse 12 %. Dans près de trois cas sur quatre, l'information manque : seule la correction de l'utilisateur peut trancher.
+- **Score de confiance** : fiable au-dessus de 0,8 ; trop optimiste en dessous (54 % annoncés, 46 % de bonnes réponses).
+- **Limites** : un commerce inconnu au nom sans indice (« Mariama Business 3 ») est deviné ; FACTURE, FRAIS, RETRAIT, REVENU et TELECOM semblent parfaites car leur étiquette est déduite du type.
+
 ## Architecture et schéma
 
 L'application Django et PostgreSQL tournent dans deux conteneurs ; `docker compose up` crée les tables, les 15 catégories et deux comptes de démonstration. Le schéma est dans `docs/schema.md`.

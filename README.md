@@ -52,7 +52,7 @@ docker compose run --rm -v "${PWD}/data:/projet/data:ro" app pytest -s tests/tes
 
 ## Données
 
-L'application démarre sans elles. Pour l'audit, le nettoyage et l'exploration, décompresser l'archive fournie `kalpe_datasets.zip` dans `data/` (jamais versionnée).
+L'application démarre sans elles. Pour l'audit, le nettoyage, l'exploration et le modèle, décompresser l'archive fournie `kalpe_datasets.zip` dans `data/` (jamais versionnée).
 
 ### Exploration (facultatif, inutile à l'application)
 
@@ -63,10 +63,24 @@ python -m ml.exploration
 jupyter nbconvert --to notebook --execute --inplace notebooks/01_exploration.ipynb
 ```
 
+### Modèle de catégorisation
+
+Après `python -m ml.nettoyage` :
+
+```
+python -m ml.evaluer
+python -m ml.entrainer
+jupyter nbconvert --to notebook --execute --inplace notebooks/02_categorisation.ipynb
+```
+
+- `ml.evaluer` (environ 15 minutes) compare la baseline et le modèle sur des utilisateurs jamais vus et écrit `docs/evaluation_categorisation.md`.
+- `ml.entrainer` (environ 1 minute) apprend sur tout le train, enregistre `modeles/categorisation.joblib` et écrit `predictions/categories_test.csv`. Deux exécutions donnent le même fichier.
+
 ## Utilisation de l'IA
 
 | Outil | Usage | Parties concernées |
 |---|---|---|
 | Claude (Anthropic) | Préparation du dépôt, explications | Structure, .gitignore, README |
 | Claude Code (Anthropic) | Écriture du code, des tests et de la documentation, à partir de consignes ; propositions de nettoyage soumises à validation | Audit, nettoyage et exploration des données (`ml/audit.py`, `ml/nettoyage.py`, `ml/exploration.py`, `ml/libelles.py`, `ml/config.py`), `notebooks/01_exploration.ipynb`, `tests/test_audit.py`, `tests/test_nettoyage.py`, `tests/test_exploration.py`, `docs/` |
+| Claude Code (Anthropic) | Écriture de la baseline, du modèle et de son évaluation, lecture et classement des erreurs, à partir de consignes ; méthode validée par l'étudiant (D-16, D-17) | `ml/regles.py`, `ml/categorisation.py`, `ml/evaluer.py`, `ml/entrainer.py`, `notebooks/02_categorisation.ipynb`, `tests/test_categorisation.py`, `docs/evaluation_categorisation.md` |
 | Claude Code (Anthropic) | Écriture de l'application, à partir de consignes | Docker, `app/` (comptes, schéma, transactions, import des relevés), `tests/test_application.py`, `tests/test_releves.py`, `tests/test_import.py`, `tests/test_exports_bruts.py`, relevés inventés (`tests/donnees/`, `docs/fichiers_exemple/`), `docs/schema.md` |
