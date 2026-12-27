@@ -33,3 +33,12 @@ Dépenses étudiées : 361 823 lignes, 3 364 millions de FCFA (`python -m ml.exp
 | **Les plafonds sont souvent dépassés** | Au moins un dépassement dans 94,0 % des couples utilisateur et mois, mais 37,1 % pour un plafond donné (EDUC 25,7 % à FACTURE 44,1 %) | Alerte avant le dépassement, par catégorie (EF8) |
 
 Tabaski 2025 tombe le 7 juin : la hausse se partage entre mai et juin. Sur ces deux mois, comparés à avril, elle est de 20,3 %, contre 21,8 % en 2026. Le taux de 94 % tient aussi aux plafonds eux-mêmes : environ 7 par personne, fixés presque au niveau de la dépense moyenne (médiane 1,08 fois).
+
+## Architecture et schéma
+
+L'application Django et PostgreSQL tournent dans deux conteneurs ; `docker compose up` crée les tables, les 15 catégories et deux comptes de démonstration. Le schéma est dans `docs/schema.md`.
+
+- **Règles dans la base** : un doublon, un montant nul ou un score hors de 0 à 1 sont refusés par PostgreSQL, même si le code se trompe.
+- **Cloisonnement** : les vues lisent les données par un seul point d'accès, `pour(utilisateur)`. La transaction d'un autre donne 404, comme si elle n'existait pas.
+- **Privé par défaut** : toute nouvelle page exige la connexion, sauf mention contraire.
+- Limite : le cloisonnement est assuré par l'application, pas par PostgreSQL ; un test le vérifie en page et en JSON.

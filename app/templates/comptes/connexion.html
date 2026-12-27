@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titre %}Connexion · Kalpé Finance{% endblock %}
+{% block contenu %}
+<section class="carte etroite">
+  <h1>Connexion</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button>Se connecter</button>
+  </form>
+  <p class="discret">Pas encore de compte ? <a href="{% url 'inscription' %}">Inscription</a></p>
+</section>
+{% endblock %}

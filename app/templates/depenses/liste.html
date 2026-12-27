@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block titre %}Transactions · Kalpé Finance{% endblock %}
+{% block contenu %}
+<h1>Mes transactions</h1>
+{% if page.paginator.count %}
+<p class="discret">{{ page.paginator.count|intcomma }} transaction{{ page.paginator.count|pluralize }}</p>
+<div class="carte tableau">
+  <table>
+    <thead>
+      <tr><th>Date</th><th>Libellé</th><th>Source</th><th>Catégorie</th><th class="nombre">Montant (FCFA)</th></tr>
+    </thead>
+    <tbody>
+      {% for t in page %}
+      <tr>
+        <td>{{ t.date_heure|date:"d/m/Y" }}</td>
+        <td><a href="{% url 'transaction' t.id %}">{{ t.libelle }}</a></td>
+        <td>{{ t.source }}</td>
+        <td>{{ t.categorie|default:"Non classée" }}</td>
+        <td class="nombre {{ t.sens }}">{% if t.sens == "debit" %}−{% else %}+{% endif %}{{ t.montant_fcfa|intcomma }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.has_other_pages %}
+<nav class="pages" aria-label="Pages">
+  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Précédente</a>{% endif %}
+  <span class="discret">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Suivante</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p class="carte">Aucune transaction pour le moment.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block titre %}{{ t.libelle }} · Kalpé Finance{% endblock %}
+{% block contenu %}
+<p><a href="{% url 'transactions' %}">Retour aux transactions</a></p>
+<section class="carte">
+  <h1>{{ t.libelle }}</h1>
+  <p class="montant {{ t.sens }}">{% if t.sens == "debit" %}−{% else %}+{% endif %}{{ t.montant_fcfa|intcomma }} FCFA</p>
+  <dl>
+    <dt>Date</dt><dd>{% if t.heure_connue %}{{ t.date_heure|date:"d/m/Y à H:i" }}{% else %}{{ t.date_heure|date:"d/m/Y" }}{% endif %}</dd>
+    <dt>Source</dt><dd>{{ t.source }}</dd>
+    {% if t.reference_origine %}<dt>Référence</dt><dd>{{ t.reference_origine }}</dd>{% endif %}
+    {% if t.type_operation %}<dt>Type d'opération</dt><dd>{{ t.type_operation }}</dd>{% endif %}
+    <dt>Catégorie</dt><dd>{{ t.categorie|default:"Non classée" }}</dd>
+    {% if t.score_confiance is not None %}<dt>Score de confiance</dt><dd>{{ t.score_confiance|floatformat:2 }}</dd>{% endif %}
+    {% if t.origine_categorie %}<dt>Classée par</dt><dd>{{ t.get_origine_categorie_display }}</dd>{% endif %}
+  </dl>
+</section>
+{% endblock %}
