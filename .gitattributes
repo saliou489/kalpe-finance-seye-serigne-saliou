@@ -1,2 +1,5 @@
 # Le script de démarrage tourne sous Linux : des fins de ligne Windows le feraient échouer
 *.sh text eol=lf
+# Relevés inventés : encodage et fins de ligne font partie du test, Git ne doit pas y toucher
+tests/donnees/*.csv -text
+docs/fichiers_exemple/*.csv -text
