@@ -4,8 +4,6 @@ data/
 transactions_train.csv
 # Sujet du prof
 *.docx
-# Modèle entraîné : ignoré jusqu'à sa version définitive, ajoutée une seule fois (D-18)
-modeles/
 # Secrets
 .env
 # Python

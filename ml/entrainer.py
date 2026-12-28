@@ -1,7 +1,8 @@
 """Entraîne le modèle sur toutes les lignes utilisables, l'enregistre et écrit predictions/categories_test.csv.
 
 Lancement : python -m ml.entrainer (après python -m ml.nettoyage)
-Graine fixée : deux exécutions donnent le même fichier.
+Graine fixée : deux exécutions donnent le même CSV.
+Le modèle est versionné une seule fois (D-18) : ne pas le remplacer sans décision, il pèse 22 Mo dans l'historique.
 """
 
 import joblib
