@@ -8,7 +8,7 @@ Tout terminé le **vendredi 1er janvier**. Samedi 2 et dimanche 3 : bouée de sa
 | Sam. 26/12 | Libre | | | |
 | Dim. 27/12 | Nettoyage, 3 constats ; Django, PostgreSQL, schéma, comptes | EF1, EF2 et tests | 6 h | ✔ |
 | Lun. 28/12 | Import des 3 formats, doublons, lignes rejetées ; relecture 1 | EF3, EF4, `v0.1` | 5 h 30 | ✔ |
-| Mar. 29/12 | Baseline, modèle, score de confiance, analyse d'erreurs | EF5, `categories_test.csv` | 5 h | |
+| Mar. 29/12 | Baseline, modèle, score de confiance, analyse d'erreurs | EF5, `categories_test.csv` | 5 h | ✔ |
 | Mer. 30/12 | Correction apprise et rejeu ; prévision (2 méthodes) | EF6, EF7, 2 autres CSV | 5 h | |
 | Jeu. 31/12 | Tableau de bord, plafonds, alertes ; installation à blanc ; relecture 2 | EF8, application complète, `v0.5` | 4 h | |
 | Ven. 01/01 | README, rapport assemblé, relecture 3 | `v1.0` | 3 h | |

@@ -39,6 +39,7 @@ FETE_DEBUT_DE_MOIS = 10
 MODELE = RACINE / "modeles" / "categorisation.joblib"
 PREDICTIONS = RACINE / "predictions"
 VALIDATION = DONNEES_PROPRES / "validation_croisee.csv"  # prédictions de la validation croisée
+SCORE_A_VERIFIER = 0.8  # en dessous, le modèle hésite et son score est trop optimiste (D-19)
 GROUPES = 5  # groupes d'utilisateurs de la validation croisée
 COMMERCE_MIN_LIGNES = 10  # en dessous, un « nouveau commerce » est surtout un nom mal écrit
 ALPHA = 1e-6  # frein au par cœur : plus il est grand, plus le modèle reste simple

@@ -36,13 +36,23 @@ def en_json(t):
         "sens": t.sens,
         "categorie": t.categorie_id,
         "score_confiance": t.score_confiance,
+        "a_verifier": t.a_verifier,
         "origine_categorie": t.origine_categorie,
     }
 
 
 @require_safe
 def liste(request):
-    return render(request, "depenses/liste.html", {"page": page_demandee(request, mes_transactions(request))})
+    toutes = mes_transactions(request)
+    a_verifier = toutes.a_verifier()
+    filtre = request.GET.get("a_verifier") == "1"
+    contexte = {
+        "page": page_demandee(request, a_verifier if filtre else toutes),
+        "filtre": filtre,
+        "nb_toutes": toutes.count(),
+        "nb_a_verifier": a_verifier.count(),
+    }
+    return render(request, "depenses/liste.html", contexte)
 
 
 @require_safe

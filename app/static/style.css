@@ -6,6 +6,7 @@
   --trait: #dde4e2;
   --accent: #0b6b5d;
   --erreur: #a3261d;
+  --attention: #7a4d00;
 }
 
 * { box-sizing: border-box; }
@@ -49,6 +50,9 @@ th { color: var(--discret); font-size: .875rem; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.5rem; margin: 0; }
 dt { color: var(--discret); }
 dd { margin: 0; }
+.mention { border: 1px solid var(--attention); border-radius: 4px; color: var(--attention); font-size: .8125rem; padding: 0 .35rem; white-space: nowrap; }
+.filtres { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: .5rem; }
+.filtres [aria-current] { color: var(--encre); font-weight: 700; text-decoration: none; }
 .pages { display: flex; justify-content: center; gap: 1rem; margin: 1rem 0; }
 
 /* Imports */

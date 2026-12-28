@@ -1,0 +1,2 @@
+{# Rien sans score : une catégorie posée à la main n'a pas à être vérifiée. La mention est un mot, pas seulement une couleur #}
+{% if t.score_confiance is not None %}<span class="discret">{{ t.score_pourcent }}&nbsp;%</span>{% if t.a_verifier %} <span class="mention">à vérifier</span>{% endif %}{% endif %}

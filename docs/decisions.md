@@ -20,6 +20,7 @@
 | D-16 | 27/12/2026 | Libellés, **remplace la partie « chiffres » de D-10** : garder les nombres de 1 ou 2 chiffres, retirer les nombres de 3 chiffres ou plus et les téléphones masqués (« 78*****34 ») | Le petit numéro distingue deux commerces : « Groupe Kane » est ALIM, « Groupe Kane 3 » est LOISIR. F1 macro en validation par utilisateur : 0,935 sans, 0,958 avec (essai du pilotage) | validée |
 | D-17 | 27/12/2026 | Modèle de catégorisation : **régression logistique** sur des morceaux de mots et des mots (TF-IDF), avec le montant et le sens ; **sans** le type d'opération ni la source | Rapide, explicable, donne un score de confiance. Le type n'apporte rien (0,957 avec ou sans) et manque dans les relevés Wave et banque | validée |
 | D-18 | 27/12/2026 | Modèle entraîné : **le versionner** dans `modeles/`, une seule fois, quand il est définitif (options ci-dessous) | Sans lui, un clone ne sait rien classer (EF5), et les données ne sont pas dans le dépôt | validée (option A) |
+| D-19 | 28/12/2026 | Score de confiance sous **0,8** : l'opération garde la catégorie du modèle, avec la mention **« à vérifier »** | Sous 0,8, le modèle n'a raison que 46 fois sur 100 en validation, et son score est trop optimiste. Au-dessus, il est fiable | validée |
 
 ## Options pour les vrais choix
 

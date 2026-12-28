@@ -100,5 +100,17 @@ LIGNES_MAX_RELEVE = 20_000
 LIGNES_PAR_LOT = 1000
 DATA_UPLOAD_MAX_NUMBER_FILES = 100  # réglage de Django : au-delà, il refuse l'envoi entier
 
+# Journaux. Avec DEBUG=0, Django n'écrit pas les erreurs 500 dans le terminal : elles seraient invisibles.
+# La trace montre le code et le message de l'erreur, sans les réglages ni les champs du formulaire
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"ligne": {"format": "{asctime} {levelname} {name} : {message}", "style": "{"}},
+    "handlers": {"terminal": {"class": "logging.StreamHandler", "formatter": "ligne"}},
+    "root": {"handlers": ["terminal"], "level": "WARNING"},
+    # Remplace la sortie par défaut de Django ; ses messages remontent à « root »
+    "loggers": {"django": {"handlers": [], "level": "WARNING", "propagate": True}},
+}
+
 # Affichage
 TRANSACTIONS_PAR_PAGE = 50  # vaut aussi pour les imports et les lignes rejetées

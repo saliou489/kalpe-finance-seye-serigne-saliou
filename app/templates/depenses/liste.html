@@ -3,12 +3,17 @@
 {% block titre %}Transactions · Kalpé Finance{% endblock %}
 {% block contenu %}
 <h1>Mes transactions</h1>
+{% if nb_toutes %}
+<nav class="filtres" aria-label="Filtre">
+  <a href="{% url 'transactions' %}"{% if not filtre %} aria-current="true"{% endif %}>Toutes ({{ nb_toutes|intcomma }})</a>
+  <a href="{% url 'transactions' %}?a_verifier=1"{% if filtre %} aria-current="true"{% endif %}>À vérifier ({{ nb_a_verifier|intcomma }})</a>
+</nav>
+{% if nb_a_verifier %}<p class="discret">« À vérifier » : le modèle hésite, regardez si la catégorie est la bonne.</p>{% endif %}
 {% if page.paginator.count %}
-<p class="discret">{{ page.paginator.count|intcomma }} transaction{{ page.paginator.count|pluralize }}</p>
 <div class="carte tableau">
   <table>
     <thead>
-      <tr><th>Date</th><th>Libellé</th><th>Source</th><th>Catégorie</th><th class="nombre">Montant (FCFA)</th></tr>
+      <tr><th>Date</th><th>Libellé</th><th>Source</th><th>Catégorie et confiance</th><th class="nombre">Montant (FCFA)</th></tr>
     </thead>
     <tbody>
       {% for t in page %}
@@ -16,7 +21,7 @@
         <td>{{ t.date_heure|date:"d/m/Y" }}</td>
         <td><a href="{% url 'transaction' t.id %}">{{ t.libelle }}</a></td>
         <td>{{ t.source }}</td>
-        <td>{{ t.categorie|default:"Non classée" }}</td>
+        <td>{{ t.categorie|default:"Non classée" }} {% include "depenses/_score.html" %}</td>
         <td class="nombre {{ t.sens }}">{% if t.sens == "debit" %}−{% else %}+{% endif %}{{ t.montant_fcfa|intcomma }}</td>
       </tr>
       {% endfor %}
@@ -24,6 +29,9 @@
   </table>
 </div>
 {% include "depenses/_pages.html" %}
+{% else %}
+<p class="carte">Aucune opération à vérifier.</p>
+{% endif %}
 {% else %}
 <p class="carte">Aucune transaction pour le moment. <a href="{% url 'importer' %}">Importer un relevé</a></p>
 {% endif %}

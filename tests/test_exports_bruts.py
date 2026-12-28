@@ -3,12 +3,14 @@
 import re
 from collections import defaultdict
 
+import pandas as pd
 import pytest
 from django.contrib.auth import get_user_model
 
+from depenses.classement import charger_modele
 from depenses.importation import importer_releve
 from depenses.models import Transaction
-from ml import config
+from ml import categorisation, config
 
 EXPORTS = config.DONNEES / "exports_bruts"
 
@@ -45,3 +47,23 @@ def test_les_40_fichiers():
     print("Second import (lues, doublons, ajoutées) :", totaux, "rejetées :", rejetees)
     assert (totaux, rejetees) == ({s: (lues, lues, 0) for s, (lues, _, _) in CONTROLE.items()}, 0)
     assert Transaction.objects.count() == 1915
+
+
+def test_les_1915_operations_sont_classees():
+    importer_tout()
+    champs = ["libelle", "montant_fcfa", "sens", "source", "categorie_id", "score_confiance", "origine_categorie"]
+    # Trié par clé : le tirage des exemples reste le même d'une base à l'autre
+    t = pd.DataFrame(Transaction.objects.order_by("utilisateur__username", "source", "cle_doublon").values(*champs))
+    assert len(t) == 1915 and t.notna().all(axis=None)
+    assert t["score_confiance"].between(0, 1).all() and set(t["origine_categorie"]) == {"modele"}
+
+    # L'application et ml/ donnent la même réponse
+    categories, scores = categorisation.predire(charger_modele(), t[categorisation.COLONNES])
+    assert (t["categorie_id"] == categories).all() and t["score_confiance"].tolist() == pytest.approx(scores.tolist())
+
+    t["a_verifier"] = t["score_confiance"] < config.SCORE_A_VERIFIER
+    assert t["a_verifier"].sum() == Transaction.objects.a_verifier().count()
+    par_categorie = t.groupby("categorie_id")["a_verifier"].agg(operations="size", a_verifier="sum")
+    print("\n", par_categorie.sort_values("operations", ascending=False).to_string())
+    print(f"À vérifier : {t['a_verifier'].sum()} sur {len(t)}, soit {100 * t['a_verifier'].mean():.1f} %")
+    print(t.sample(15, random_state=config.GRAINE).drop(columns="origine_categorie").to_string(index=False))

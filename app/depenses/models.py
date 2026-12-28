@@ -1,14 +1,24 @@
 """Tables de l'application. Les règles importantes sont posées dans la base, pas seulement dans le code."""
 
+import math
+
 from django.conf import settings
 from django.db import models
 from django.db.models import CheckConstraint, Index, Q, UniqueConstraint
+
+from ml import config
 
 
 class DonneesUtilisateur(models.QuerySet):
     def pour(self, utilisateur):
         """Seul point d'accès des vues aux données : rien ne sort sans dire à qui elles appartiennent."""
         return self.filter(utilisateur=utilisateur)
+
+
+class DonneesTransaction(DonneesUtilisateur):
+    def a_verifier(self):
+        """Même règle que Transaction.a_verifier, en SQL. Une opération sans score n'est jamais retenue."""
+        return self.filter(score_confiance__lt=config.SCORE_A_VERIFIER)
 
 
 # Valeurs identiques à celles des fichiers fournis
@@ -54,6 +64,12 @@ class Import(models.Model):
         indexes = [Index(fields=["utilisateur", "date_import"], name="import_utilisateur_date")]
         constraints = [CheckConstraint(condition=Q(source__in=Source.values), name="import_source_connue")]
 
+    @property
+    def classement(self):
+        """Compté à l'affichage : les opérations classées plus tard sont comprises."""
+        operations = Transaction.objects.pour(self.utilisateur_id).filter(import_releve=self)
+        return {"classees": operations.exclude(categorie=None).count(), "a_verifier": operations.a_verifier().count()}
+
 
 class LigneRejetee(models.Model):
     """Ligne d'un relevé refusée à l'import. Son propriétaire est celui de l'import."""
@@ -92,7 +108,7 @@ class Transaction(models.Model):
     score_confiance = models.FloatField(null=True, blank=True)
     origine_categorie = models.CharField(max_length=10, choices=Origine.choices, blank=True)
 
-    objects = DonneesUtilisateur.as_manager()
+    objects = DonneesTransaction.as_manager()
 
     class Meta:
         # L'identifiant départage les dates égales : sinon une ligne pourrait changer de page
@@ -120,6 +136,17 @@ class Transaction(models.Model):
     def heure_connue(self):
         """Le relevé de la banque ne donne que le jour : afficher 00:00 serait faux."""
         return self.source != Source.BANQUE
+
+    @property
+    def a_verifier(self):
+        """Le modèle hésite : à l'utilisateur de regarder (D-19)."""
+        return self.score_confiance is not None and self.score_confiance < config.SCORE_A_VERIFIER
+
+    @property
+    def score_pourcent(self):
+        """Arrondi vers le bas : 0,799 s'affiche 79 %, car « 80 %, à vérifier » semblerait contredire le seuil."""
+        # round : en binaire, 0,29 x 100 donne 28,999999999999996
+        return None if self.score_confiance is None else math.floor(round(self.score_confiance * 100, 9))
 
 
 class Correction(models.Model):

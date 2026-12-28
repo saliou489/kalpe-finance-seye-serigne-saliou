@@ -24,7 +24,6 @@ SANS_REGLE = pd.Series(dtype=str)  # aucune catégorie majoritaire : l'étape 5 
 COLONNES = categorisation.COLONNES + ["type_operation"]
 BORNES_SCORE = [0, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99, 1]
 ECART_TOLERE = 0.05  # entre le score annoncé et la part de bonnes réponses
-SCORE_BAS = 0.8  # en dessous, le modèle hésite
 
 
 def sans_petits_numeros(libelle):
@@ -296,7 +295,8 @@ def ecrire_rapport(validation, comparaison, part_nouveaux):
         *ecrire_fiabilite(validation),
         "",
         juger_score(connue[connue["score"].between(0.85, 0.95)], "Autour de 0,9 (de 0,85 à 0,95)"),
-        juger_score(connue[connue["score"] < SCORE_BAS], f"Sous {decimal(SCORE_BAS, 1)}"),
+        juger_score(connue[connue["score"] < config.SCORE_A_VERIFIER],
+                    f"Sous {decimal(config.SCORE_A_VERIFIER, 1)}"),
         "",
     ])
 

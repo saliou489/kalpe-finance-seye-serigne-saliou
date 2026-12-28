@@ -35,6 +35,7 @@ Menu « Importer un relevé » : choisir un ou plusieurs fichiers CSV. Le format
 - `docs/fichiers_exemple/banque_avec_erreurs.csv` : relevé inventé, 2 opérations ajoutées et 12 lignes rejetées avec leur motif.
 - `tests/donnees/` : un relevé inventé et sain par format. Les deux fichiers Wave ont le mois de mars en commun, compté une seule fois.
 - « Mes imports » garde l'historique ; cliquer sur un fichier montre ses lignes rejetées.
+- Chaque opération importée reçoit une catégorie et un score de confiance. Sous 80 %, elle porte la mention « à vérifier » ; le filtre du même nom, en haut des transactions, les réunit.
 
 ### Tests
 
@@ -52,7 +53,7 @@ docker compose run --rm -v "${PWD}/data:/projet/data:ro" app pytest -s tests/tes
 
 ## Données
 
-L'application démarre sans elles. Pour l'audit, le nettoyage, l'exploration et le modèle, décompresser l'archive fournie `kalpe_datasets.zip` dans `data/` (jamais versionnée).
+L'application démarre et classe les opérations sans elles : le modèle entraîné est dans le dépôt (`modeles/`). Pour l'audit, le nettoyage, l'exploration et le modèle, décompresser l'archive fournie `kalpe_datasets.zip` dans `data/` (jamais versionnée).
 
 ### Exploration (facultatif, inutile à l'application)
 
@@ -74,7 +75,7 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/02_categorisation.
 ```
 
 - `ml.evaluer` (environ 15 minutes) compare la baseline et le modèle sur des utilisateurs jamais vus et écrit `docs/evaluation_categorisation.md`.
-- `ml.entrainer` (environ 1 minute) apprend sur tout le train, enregistre `modeles/categorisation.joblib` et écrit `predictions/categories_test.csv`. Deux exécutions donnent le même fichier.
+- `ml.entrainer` (environ 1 minute) apprend sur tout le train, enregistre `modeles/categorisation.joblib` et écrit `predictions/categories_test.csv`. Deux exécutions donnent les mêmes prédictions. Le modèle du dépôt est définitif (D-18) : pour un simple essai, annuler ensuite avec `git checkout -- modeles/`.
 
 ## Utilisation de l'IA
 
@@ -83,4 +84,4 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/02_categorisation.
 | Claude (Anthropic) | Préparation du dépôt, explications | Structure, .gitignore, README |
 | Claude Code (Anthropic) | Écriture du code, des tests et de la documentation, à partir de consignes ; propositions de nettoyage soumises à validation | Audit, nettoyage et exploration des données (`ml/audit.py`, `ml/nettoyage.py`, `ml/exploration.py`, `ml/libelles.py`, `ml/config.py`), `notebooks/01_exploration.ipynb`, `tests/test_audit.py`, `tests/test_nettoyage.py`, `tests/test_exploration.py`, `docs/` |
 | Claude Code (Anthropic) | Écriture de la baseline, du modèle et de son évaluation, lecture et classement des erreurs, à partir de consignes ; méthode validée par l'étudiant (D-16, D-17) | `ml/regles.py`, `ml/categorisation.py`, `ml/evaluer.py`, `ml/entrainer.py`, `notebooks/02_categorisation.ipynb`, `tests/test_categorisation.py`, `docs/evaluation_categorisation.md` |
-| Claude Code (Anthropic) | Écriture de l'application, à partir de consignes | Docker, `app/` (comptes, schéma, transactions, import des relevés), `tests/test_application.py`, `tests/test_releves.py`, `tests/test_import.py`, `tests/test_exports_bruts.py`, relevés inventés (`tests/donnees/`, `docs/fichiers_exemple/`), `docs/schema.md` |
+| Claude Code (Anthropic) | Écriture de l'application, à partir de consignes | Docker, `app/` (comptes, schéma, transactions, import des relevés, classement des opérations), `tests/test_application.py`, `tests/test_classement.py`, `tests/test_releves.py`, `tests/test_import.py`, `tests/test_exports_bruts.py`, relevés inventés (`tests/donnees/`, `docs/fichiers_exemple/`), `docs/schema.md` |

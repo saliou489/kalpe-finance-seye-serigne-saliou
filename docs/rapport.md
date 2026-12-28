@@ -48,6 +48,13 @@ Détail dans `docs/evaluation_categorisation.md` et `notebooks/02_categorisation
 - **Score de confiance** : fiable au-dessus de 0,8 ; trop optimiste en dessous (54 % annoncés, 46 % de bonnes réponses).
 - **Limites** : un commerce inconnu au nom sans indice (« Mariama Business 3 ») est deviné ; FACTURE, FRAIS, RETRAIT, REVENU et TELECOM semblent parfaites car leur étiquette est déduite du type.
 
+### Dans l'application
+
+- **Import** : une seule fonction classe tout le relevé, puis PostgreSQL enregistre catégorie, score et origine. Les 1 915 opérations des 40 relevés sont classées ; 137 (7,2 %) ont un score sous 0,8 et portent la mention « à vérifier » (D-19).
+- **Durée**, sur le PC de développement : 1 000 lignes en 0,4 à 1,3 s selon la charge, premier import et catégorisation compris. Le modèle se charge au démarrage, en 6 s environ ; le serveur occupe environ 330 Mo.
+- **Panne** : sans modèle, l'import continue, les opérations restent « Non classée » et sont classées au démarrage suivant.
+- Limite : un envoi sans motif est classé d'après son seul montant. Chez U0601, « Transfert à Aminata T. » va en Famille pour 49 500 F et en Logement pour 105 500 F, les deux « à vérifier ».
+
 ## Architecture et schéma
 
 L'application Django et PostgreSQL tournent dans deux conteneurs ; `docker compose up` crée les tables, les 15 catégories et deux comptes de démonstration. Le schéma est dans `docs/schema.md`.

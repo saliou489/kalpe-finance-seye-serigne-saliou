@@ -3,6 +3,7 @@
 from django.conf import settings
 from django.db import transaction
 
+from depenses.classement import classer
 from depenses.models import Import, LigneRejetee, Transaction
 from depenses.releves import LIBELLE_MAX, cles_doublon, lire_releve
 from ml.libelles import normaliser_libelle
@@ -32,6 +33,8 @@ def importer_releve(utilisateur, nom_fichier, contenu):
             )
             for o, cle in zip(releve.operations, cles_doublon(releve), strict=True)
         ]
+        # Un doublon est classé pour rien, mais PostgreSQL l'écarte : l'opération déjà en base ne change pas
+        classer(transactions)
         # Toujours dans le même ordre : deux imports simultanés s'attendent au lieu de se bloquer l'un l'autre
         transactions.sort(key=lambda t: t.cle_doublon)
         # ignore_conflicts : PostgreSQL écarte lui-même les doublons, du fichier comme de la base

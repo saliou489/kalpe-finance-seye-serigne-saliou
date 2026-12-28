@@ -11,6 +11,10 @@
     <dt>Opérations ajoutées</dt><dd>{{ i.nb_ajoutees|intcomma }}</dd>
     <dt>Doublons écartés</dt><dd>{{ i.nb_doublons|intcomma }}</dd>
     <dt>Lignes rejetées</dt><dd>{{ i.nb_rejetees|intcomma }}</dd>
+    {% with c=i.classement %}
+    <dt>Opérations classées</dt><dd>{{ c.classees|intcomma }}</dd>
+    <dt>À vérifier</dt><dd>{{ c.a_verifier|intcomma }}</dd>
+    {% endwith %}
   </dl>
 </section>
 {% if page.paginator.count %}

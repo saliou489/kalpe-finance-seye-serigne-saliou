@@ -96,12 +96,12 @@ def test_deux_imports_en_meme_temps(awa):
 # --- Ce qui est enregistré
 
 
-def test_operation_non_classee_et_rattachee_a_son_import(awa):
+def test_operation_rattachee_a_son_import(awa):
     importer(awa, "orange_money.csv")
     t = Transaction.objects.pour(awa).get(reference_origine="OM8000001")
     assert (t.libelle, t.libelle_normalise, t.type_operation) == (
         "Achat crédit téléphone", "achat credit telephone", "achat_credit")
-    assert t.import_releve == Import.objects.get() and t.categorie is None and t.origine_categorie == ""
+    assert t.import_releve == Import.objects.get()
 
 
 def test_tailles_verifiees_par_les_lecteurs_identiques_a_celles_de_la_base():
