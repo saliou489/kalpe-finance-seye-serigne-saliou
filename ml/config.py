@@ -47,3 +47,8 @@ PASSAGES = 12  # nombre de lectures du train
 POIDS_HORS_TEXTE = 0.5  # le montant et le sens aident, mais le libellé décide
 TRANCHES_PAR_DOUBLEMENT = 2  # deux tranches de montant entre 1 000 et 2 000 FCFA
 MIN_LIBELLES = 2  # un morceau vu une seule fois n'apprend rien d'utile sur un autre utilisateur
+
+# Correction apprise (D-20)
+SEUIL_COMMERCE = 0.85  # ressemblance à partir de laquelle deux noms désignent le même commerce
+SEUILS_ESSAYES = [0.75, 0.80, 0.85, 0.90, 0.95, 1.0]  # comparés par ml/rejouer.py
+COMPARAISONS_EN_CACHE = 50_000  # les mêmes noms reviennent souvent ; la limite protège la mémoire du serveur

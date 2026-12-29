@@ -21,6 +21,11 @@
 | D-17 | 27/12/2026 | Modèle de catégorisation : **régression logistique** sur des morceaux de mots et des mots (TF-IDF), avec le montant et le sens ; **sans** le type d'opération ni la source | Rapide, explicable, donne un score de confiance. Le type n'apporte rien (0,957 avec ou sans) et manque dans les relevés Wave et banque | validée |
 | D-18 | 27/12/2026 | Modèle entraîné : **le versionner** dans `modeles/`, une seule fois, quand il est définitif (options ci-dessous) | Sans lui, un clone ne sait rien classer (EF5), et les données ne sont pas dans le dépôt | validée (option A) |
 | D-19 | 28/12/2026 | Score de confiance sous **0,8** : l'opération garde la catégorie du modèle, avec la mention **« à vérifier »** | Sous 0,8, le modèle n'a raison que 46 fois sur 100 en validation, et son score est trop optimiste. Au-dessus, il est fiable | validée |
+| D-20 | 29/12/2026 | Correction apprise : reconnaître le **commerce** par la ressemblance de son nom, à partir de **0,85**, avec les mêmes petits numéros. Même méthode au rejeu et dans l'application | Essai du pilotage : 98,1 % au rejeu, 54 opérations touchées à tort sur 167 739. Écarté : appliquer la correction à toute la catégorie initiale. Ce raccourci donne 100 % au rejeu, mais reclasserait tous les commerces de la catégorie dans l'application | validée |
+| D-21 | 29/12/2026 | Une correction s'applique **d'elle-même aux opérations suivantes** ; pour celles déjà importées du même commerce, l'application **propose** et l'utilisateur décide | EF6 demande l'effet sur l'opération suivante ; changer le passé sans prévenir surprendrait | validée |
+| D-22 | 29/12/2026 | Correction apprise, **envois et transferts** : une personne (« Awa S. ») ou un numéro masqué ne se reconnaît qu'au **libellé identique**, motif compris. Un nom d'un seul mot (« taxi ») ne se cherche pas à l'intérieur d'un autre | « Transfert à Awa S. » et « Transfert à Awa D. » se ressemblent à 94 %. Le rejeu ne le mesure pas : ses 7 023 corrections sont toutes des paiements marchands | validée |
+| D-23 | 29/12/2026 | Correction apprise : exiger aussi le **même sens**, débit ou crédit (options ci-dessous) | « VIR recu ETS SARR », un revenu, prendrait sinon la catégorie d'un achat chez « Ets Sarr » | validée (option A) |
+| D-24 | 29/12/2026 | Nom court cherché dans le nom long : **lettre par lettre**, et non par mots entiers (options ci-dessous) | Un choix entre commerces retrouvés et opérations touchées à tort | validée (option A) |
 
 ## Options pour les vrais choix
 
@@ -51,3 +56,12 @@
 - B. L'entraîner à l'installation : dépôt léger, mais il faut les données, le nettoyage et l'entraînement avant de pouvoir classer. Le démarrage devient plus long et plus fragile, or une application qui ne démarre pas vaut 0 sur 4.
 - C. Le joindre à une version GitHub, téléchargé au démarrage : dépôt léger, mais une étape de plus, qui échoue sans Internet.
 - À savoir : le modèle contient des morceaux de libellés du train (données synthétiques), pas les transactions. Il se relit avec la même version de scikit-learn, fixée dans `requirements.txt`.
+
+**D-23, même sens**
+- A. L'exiger (**retenu**) : corriger un achat ne change jamais un revenu. Opérations touchées à tort : 78 au lieu de 82 ; sans effet sur le rejeu, dont toutes les corrections sont des paiements.
+- B. Ne rien ajouter : plus simple, mais un revenu peut disparaître du total des revenus.
+
+**D-24, recherche du nom court dans le nom long**, au seuil de 0,85
+- A. Lettre par lettre (**retenu**) : 98,33 % au rejeu, 78 opérations touchées à tort sur 167 739.
+- B. Mots entiers seulement : 97,24 %, 26 touchées à tort. Retrouve moins bien un nom mal écrit suivi d'un quartier.
+- Dans les deux cas, deux noms courts et proches restent confondus : « Taxi Ka » et « Taxi Kane ».
