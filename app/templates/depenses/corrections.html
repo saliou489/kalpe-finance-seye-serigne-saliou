@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titre %}Mes corrections · Kalpé Finance{% endblock %}
+{% block contenu %}
+<h1>Mes corrections</h1>
+<p class="discret">Ce que l'application a retenu de vos choix. Ils passent avant le modèle, pour vos opérations seulement.</p>
+{% if page.paginator.count %}
+<div class="carte tableau">
+  <table>
+    <thead><tr><th>Corrigé le</th><th>Commerce ou libellé</th><th>Catégorie retenue</th><th></th></tr></thead>
+    <tbody>
+      {% for c in page %}
+      <tr>
+        <td>{{ c.date_correction|date:"d/m/Y H:i" }}</td>
+        <td><a href="{% url 'correction' c.id %}">{{ c.transaction.libelle }}</a></td>
+        <td>{{ c.categorie_corrigee }}</td>
+        <td>
+          <form method="post" action="{% url 'oublier' c.id %}">
+            {% csrf_token %}
+            <button class="lien" aria-label="Oublier {{ c.transaction.libelle }}">Oublier</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "depenses/_pages.html" %}
+{% else %}
+<p class="carte">Aucune correction retenue pour le moment. Changez la catégorie d'une opération pour commencer.</p>
+{% endif %}
+{% endblock %}

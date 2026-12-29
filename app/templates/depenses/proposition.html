@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block titre %}Opérations du même commerce · Kalpé Finance{% endblock %}
+{% block contenu %}
+<h1>{{ c.transaction.libelle }} : {{ c.categorie_corrigee }}</h1>
+{% if operations %}
+<p>Opérations déjà importées de ce commerce, dans une autre catégorie : <strong>{{ operations|length }}</strong>. Rien ne change sans votre accord : décochez celles à garder telles quelles.</p>
+<form method="post">
+  {% csrf_token %}
+  <div class="carte tableau">
+    <table>
+      <thead><tr><th>Changer</th><th>Date</th><th>Libellé</th><th>Catégorie actuelle</th><th class="nombre">Montant (FCFA)</th></tr></thead>
+      <tbody>
+        {% for t in operations %}
+        <tr>
+          <td><input type="checkbox" name="operations" value="{{ t.id|stringformat:'d' }}" aria-label="Changer {{ t.libelle }}" checked></td>
+          <td>{{ t.date_heure|date:"d/m/Y" }}</td>
+          <td>{{ t.libelle }}</td>
+          <td>{{ t.categorie|default:"Non classée" }}</td>
+          <td class="nombre {{ t.sens }}">{% if t.sens == "debit" %}−{% else %}+{% endif %}{{ t.montant_fcfa|intcomma }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="actions"><button>Mettre en {{ c.categorie_corrigee }}</button> <a href="{% url 'transactions' %}">Ne rien changer</a></p>
+</form>
+{% else %}
+<p class="carte">Aucune autre opération de ce commerce à changer.</p>
+<p><a href="{% url 'corrections' %}">Retour à mes corrections</a></p>
+{% endif %}
+{% endblock %}

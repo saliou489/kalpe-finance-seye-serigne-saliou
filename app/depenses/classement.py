@@ -3,6 +3,7 @@
 import logging
 from functools import lru_cache
 
+from depenses.corrections import memoire_de
 from depenses.models import Transaction
 from ml import config
 
@@ -53,18 +54,32 @@ def _predire(modele, transactions):
     return categorisation.predire(modele, tableau)
 
 
+def appliquer_corrections(transactions):
+    """Classe les opérations des commerces déjà corrigés par leur propriétaire, et rend les autres."""
+    memoires = {u: memoire_de(u) for u in {t.utilisateur_id for t in transactions}}
+    restantes = []
+    for t in transactions:
+        correction = memoires[t.utilisateur_id].chercher(t.libelle, t.sens)
+        if correction:
+            t.classer_par_correction(correction.categorie_corrigee_id)
+        else:
+            restantes.append(t)
+    return restantes
+
+
 def classer(transactions):
     """Remplit catégorie, score et origine de chaque transaction, sans rien enregistrer.
 
-    Rend False si le modèle est indisponible : les opérations restent « Non classée ».
+    Les corrections de l'utilisateur passent avant le modèle (EF6) : pas besoin de le réentraîner.
+    Rend False si le modèle est indisponible : les opérations qu'il devait classer restent « Non classée ».
     """
-    if not transactions:
+    restantes = appliquer_corrections(transactions)
+    if not restantes:
         return True
-    # C09 : les corrections de l'utilisateur passeront ici, avant le modèle
     modele = modele_ou_rien()
     if modele is None:
         return False
-    for t, categorie, score in zip(transactions, *_predire(modele, transactions), strict=True):
+    for t, categorie, score in zip(restantes, *_predire(modele, restantes), strict=True):
         t.categorie_id, t.score_confiance = str(categorie), float(score)  # types de numpy, inconnus de PostgreSQL
         t.origine_categorie = Transaction.Origine.MODELE
     return True

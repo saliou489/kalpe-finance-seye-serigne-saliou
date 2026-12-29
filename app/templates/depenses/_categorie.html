@@ -1,0 +1,10 @@
+{# Valider sans rien changer confirme la catégorie : « à vérifier » disparaît aussi #}
+<form class="choix" method="post" action="{% url 'corriger' t.id %}">
+  {% csrf_token %}
+  <input type="hidden" name="suite" value="{{ request.get_full_path }}">
+  <select name="categorie" aria-label="Catégorie de {{ t.libelle }}" required>
+    {% if not t.categorie_id %}<option value="" selected>Non classée</option>{% endif %}
+    {% for c in categories %}<option value="{{ c.code }}"{% if c.code == t.categorie_id %} selected{% endif %}>{{ c.libelle }}</option>{% endfor %}
+  </select>
+  <button>Valider</button>
+</form>

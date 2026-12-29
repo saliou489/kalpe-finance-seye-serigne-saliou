@@ -55,6 +55,16 @@ Détail dans `docs/evaluation_categorisation.md` et `notebooks/02_categorisation
 - **Panne** : sans modèle, l'import continue, les opérations restent « Non classée » et sont classées au démarrage suivant.
 - Limite : un envoi sans motif est classé d'après son seul montant. Chez U0601, « Transfert à Aminata T. » va en Famille pour 49 500 F et en Logement pour 105 500 F, les deux « à vérifier ».
 
+## Correction apprise
+
+Une correction retient le **commerce**, pas la catégorie (`ml/preferences.py`, D-20) : deux noms se ressemblent à 0,85 au moins, avec les mêmes petits numéros et le même sens, débit ou crédit (D-23). Le rejeu noté et l'application utilisent la même fonction, sans réentraînement.
+
+- **Rejeu** (`python -m ml.rejouer`) : **98,33 %** des 6 638 lignes comptées, avec les seules corrections antérieures du même utilisateur ; 72,70 % avec un nom strictement identique. Les 111 erreurs sont des commerces non reconnus, jamais une mauvaise catégorie : surtout des abréviations (« Bouc. Gued. ») et des premières visites.
+- **Seuil** : à 0,75, 99,05 % mais 774 opérations touchées à tort sur 167 739 ; à 0,85, 78 ; à 0,95, 94,23 % et une seule.
+- **Raccourci écarté** : déduire la réponse de la catégorie initiale donne 100 % au rejeu, mais corriger un restaurant déplacerait tous les restaurants.
+- **Application** : effet dès l'import suivant, pour cet utilisateur seulement. Pour le passé, elle propose et l'utilisateur décide (D-21). 1 000 lignes avec 100 corrections : 3 à 4 s.
+- **Limites** : deux noms courts et proches se confondent (« Taxi Ka », « Taxi Kane ») ; un envoi n'est reconnu qu'au libellé identique, ce que le rejeu ne mesure pas.
+
 ## Architecture et schéma
 
 L'application Django et PostgreSQL tournent dans deux conteneurs ; `docker compose up` crée les tables, les 15 catégories et deux comptes de démonstration. Le schéma est dans `docs/schema.md`.

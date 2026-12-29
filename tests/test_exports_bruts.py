@@ -7,9 +7,10 @@ import pandas as pd
 import pytest
 from django.contrib.auth import get_user_model
 
+from depenses import corrections
 from depenses.classement import charger_modele
 from depenses.importation import importer_releve
-from depenses.models import Transaction
+from depenses.models import Categorie, Transaction
 from ml import categorisation, config
 
 EXPORTS = config.DONNEES / "exports_bruts"
@@ -67,3 +68,28 @@ def test_les_1915_operations_sont_classees():
     print("\n", par_categorie.sort_values("operations", ascending=False).to_string())
     print(f"À vérifier : {t['a_verifier'].sum()} sur {len(t)}, soit {100 * t['a_verifier'].mean():.1f} %")
     print(t.sample(15, random_state=config.GRAINE).drop(columns="origine_categorie").to_string(index=False))
+
+
+def test_parcours_de_demonstration_ef6():
+    """Celui du README : corriger « CB Marché Mermoz 4 » dans le premier relevé Wave, voir l'effet dans le second."""
+    awa, moussa = [get_user_model().objects.create_user(nom) for nom in ("awa", "moussa")]
+    premier, second = [(EXPORTS / f"U0601_wave_{nom}.csv").read_bytes() for nom in ("2026T1", "mars_juin")]
+
+    def mermoz(utilisateur):
+        operations = Transaction.objects.pour(utilisateur).filter(libelle_normalise__contains="mermoz 4")
+        return [(t.libelle, t.categorie_id, t.origine_categorie) for t in operations.order_by("date_heure")]
+
+    for utilisateur in (awa, moussa):
+        importer_releve(utilisateur, "w1.csv", premier)
+    assert mermoz(awa) == [("CB Macrhe Mermoz 4", "ALIM", "modele"), ("CB Marché Mermoz 4", "ALIM", "modele")]
+    correction = corrections.corriger(Transaction.objects.pour(awa).get(libelle="CB Marché Mermoz 4"),
+                                      Categorie.objects.get(code="FAMILLE"))
+    # La faute de frappe est reconnue et proposée, mais pas changée
+    assert [t.libelle for t in corrections.operations_a_changer(correction)] == ["CB Macrhe Mermoz 4"]
+
+    for utilisateur in (awa, moussa):
+        importer_releve(utilisateur, "w2.csv", second)
+    assert mermoz(awa) == [
+        ("CB Macrhe Mermoz 4", "ALIM", "modele"), ("CB Marché Mermoz 4", "FAMILLE", "correction"),
+        ("Achat Marche Mermoz 4", "FAMILLE", "correction"), ("Marché Mermoz 4", "FAMILLE", "correction")]
+    assert {categorie for _, categorie, _ in mermoz(moussa)} == {"ALIM"}

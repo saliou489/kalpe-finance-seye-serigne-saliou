@@ -62,9 +62,10 @@ erDiagram
         bigint utilisateur_id FK
         bigint transaction_id FK
         varchar libelle_normalise
-        varchar categorie_initiale_id FK
+        varchar categorie_initiale_id FK "vide si non classée"
         varchar categorie_corrigee_id FK
         timestamptz date_correction
+        bool retenue "faux si remplacée ou oubliée"
     }
     PLAFOND {
         bigint id PK
@@ -76,7 +77,8 @@ erDiagram
 
 - **Propriétaire** : chaque import, transaction, correction et plafond porte son utilisateur ; une ligne rejetée appartient à celui de son import.
 - **Unicité** : une transaction par (utilisateur, source, `cle_doublon`), un plafond par (utilisateur, catégorie).
+- **Préférences** : les corrections `retenue` s'appliquent aux opérations suivantes. Les autres restent, sans effet : elles signalent une opération corrigée à la main, que l'application ne propose plus de changer.
 - **Clé de doublon** (D-13) : l'identifiant du relevé pour Wave et Orange Money ; date, sens, montant, rang et libellé pour la banque.
-- **Index** : (utilisateur, date) sur les transactions et les imports ; (utilisateur, libellé normalisé) sur les corrections, pour retrouver vite une préférence.
+- **Index** : (utilisateur, date) sur les transactions et les imports ; (utilisateur, libellé normalisé) sur les corrections.
 - **Suppression** : une catégorie utilisée ne peut pas être supprimée ; effacer un import garde ses transactions, effacer un utilisateur efface ses données.
 - **Banque** : son relevé n'a ni référence ni heure. La référence reste vide, et la page n'affiche que le jour.

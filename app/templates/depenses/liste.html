@@ -8,7 +8,7 @@
   <a href="{% url 'transactions' %}"{% if not filtre %} aria-current="true"{% endif %}>Toutes ({{ nb_toutes|intcomma }})</a>
   <a href="{% url 'transactions' %}?a_verifier=1"{% if filtre %} aria-current="true"{% endif %}>À vérifier ({{ nb_a_verifier|intcomma }})</a>
 </nav>
-{% if nb_a_verifier %}<p class="discret">« À vérifier » : le modèle hésite, regardez si la catégorie est la bonne.</p>{% endif %}
+{% if nb_a_verifier %}<p class="discret">« À vérifier » : le modèle hésite, regardez si la catégorie est la bonne, puis validez-la ou changez-la.</p>{% endif %}
 {% if page.paginator.count %}
 <div class="carte tableau">
   <table>
@@ -21,7 +21,7 @@
         <td>{{ t.date_heure|date:"d/m/Y" }}</td>
         <td><a href="{% url 'transaction' t.id %}">{{ t.libelle }}</a></td>
         <td>{{ t.source }}</td>
-        <td>{{ t.categorie|default:"Non classée" }} {% include "depenses/_score.html" %}</td>
+        <td>{% include "depenses/_categorie.html" %} {% include "depenses/_score.html" %}</td>
         <td class="nombre {{ t.sens }}">{% if t.sens == "debit" %}−{% else %}+{% endif %}{{ t.montant_fcfa|intcomma }}</td>
       </tr>
       {% endfor %}

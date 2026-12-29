@@ -37,6 +37,15 @@ Menu « Importer un relevé » : choisir un ou plusieurs fichiers CSV. Le format
 - « Mes imports » garde l'historique ; cliquer sur un fichier montre ses lignes rejetées.
 - Chaque opération importée reçoit une catégorie et un score de confiance. Sous 80 %, elle porte la mention « à vérifier » ; le filtre du même nom, en haut des transactions, les réunit.
 
+### Essayer la correction apprise
+
+Corriger une opération apprend à l'application ce commerce, pour cet utilisateur seulement. Avec les relevés fournis (`data/kalpe_datasets/exports_bruts/`) :
+
+1. Importer `U0601_wave_2026T1.csv`. Dans « Transactions », mettre « CB Marché Mermoz 4 » en « Famille et cérémonies », puis « Valider ».
+2. L'application propose aussi « CB Macrhe Mermoz 4 », déjà importée : accepter ou non.
+3. Importer `U0601_wave_mars_juin.csv` : « Achat Marche Mermoz 4 » et « Marché Mermoz 4 » arrivent en « Famille et cérémonies », classées par « Correction ».
+4. Les mêmes fichiers chez un autre utilisateur restent en « Alimentation ». « Mes corrections » permet d'oublier un choix.
+
 ### Tests
 
 Dans un second terminal, l'application étant lancée :
@@ -77,6 +86,10 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/02_categorisation.
 - `ml.evaluer` (environ 15 minutes) compare la baseline et le modèle sur des utilisateurs jamais vus et écrit `docs/evaluation_categorisation.md`.
 - `ml.entrainer` (environ 1 minute) apprend sur tout le train, enregistre `modeles/categorisation.joblib` et écrit `predictions/categories_test.csv`. Deux exécutions donnent les mêmes prédictions. Le modèle du dépôt est définitif (D-18) : pour un simple essai, annuler ensuite avec `git checkout -- modeles/`.
 
+### Rejeu des corrections
+
+Après `python -m ml.nettoyage` : `python -m ml.rejouer` (environ 20 secondes) écrit `predictions/corrections_rejeu.csv` et affiche le taux d'apprentissage, l'effet du seuil et les opérations touchées à tort.
+
 ## Utilisation de l'IA
 
 | Outil | Usage | Parties concernées |
@@ -84,4 +97,5 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/02_categorisation.
 | Claude (Anthropic) | Préparation du dépôt, explications | Structure, .gitignore, README |
 | Claude Code (Anthropic) | Écriture du code, des tests et de la documentation, à partir de consignes ; propositions de nettoyage soumises à validation | Audit, nettoyage et exploration des données (`ml/audit.py`, `ml/nettoyage.py`, `ml/exploration.py`, `ml/libelles.py`, `ml/config.py`), `notebooks/01_exploration.ipynb`, `tests/test_audit.py`, `tests/test_nettoyage.py`, `tests/test_exploration.py`, `docs/` |
 | Claude Code (Anthropic) | Écriture de la baseline, du modèle et de son évaluation, lecture et classement des erreurs, à partir de consignes ; méthode validée par l'étudiant (D-16, D-17) | `ml/regles.py`, `ml/categorisation.py`, `ml/evaluer.py`, `ml/entrainer.py`, `notebooks/02_categorisation.ipynb`, `tests/test_categorisation.py`, `docs/evaluation_categorisation.md` |
+| Claude Code (Anthropic) | Écriture de la correction apprise et du rejeu, à partir de consignes ; méthode validée par l'étudiant (D-20 à D-24) | `ml/preferences.py`, `ml/rejouer.py`, `app/depenses/corrections.py` et ses pages, `tests/test_preferences.py`, `tests/test_corrections.py` |
 | Claude Code (Anthropic) | Écriture de l'application, à partir de consignes | Docker, `app/` (comptes, schéma, transactions, import des relevés, classement des opérations), `tests/test_application.py`, `tests/test_classement.py`, `tests/test_releves.py`, `tests/test_import.py`, `tests/test_exports_bruts.py`, relevés inventés (`tests/donnees/`, `docs/fichiers_exemple/`), `docs/schema.md` |

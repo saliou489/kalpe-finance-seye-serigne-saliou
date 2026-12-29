@@ -132,6 +132,11 @@ class Transaction(models.Model):
     def __str__(self):
         return f"{self.libelle} ({self.montant_fcfa} FCFA)"
 
+    def classer_par_correction(self, categorie_id):
+        """Choix de l'utilisateur : le score du modèle et « à vérifier » n'ont plus de sens. N'enregistre rien."""
+        self.categorie_id, self.score_confiance = categorie_id, None
+        self.origine_categorie = self.Origine.CORRECTION
+
     @property
     def heure_connue(self):
         """Le relevé de la banque ne donne que le jour : afficher 00:00 serait faux."""
@@ -150,14 +155,19 @@ class Transaction(models.Model):
 
 
 class Correction(models.Model):
-    """Catégorie changée par l'utilisateur : la mémoire de ses préférences."""
+    """Catégorie choisie par l'utilisateur pour une opération. Les corrections « retenues » sont ses préférences.
+
+    Une correction remplacée ou oubliée reste en base, sans effet : elle prouve que l'opération a été corrigée à la main.
+    """
 
     utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, db_index=False)
     transaction = models.ForeignKey(Transaction, on_delete=models.CASCADE)
     libelle_normalise = models.CharField(max_length=255)
-    categorie_initiale = models.ForeignKey(Categorie, on_delete=models.PROTECT, related_name="+")
+    # Vide si l'opération n'était pas encore classée
+    categorie_initiale = models.ForeignKey(Categorie, on_delete=models.PROTECT, related_name="+", null=True, blank=True)
     categorie_corrigee = models.ForeignKey(Categorie, on_delete=models.PROTECT, related_name="+")
     date_correction = models.DateTimeField(auto_now_add=True)
+    retenue = models.BooleanField(default=True)  # vrai : s'applique aux opérations suivantes du même commerce
 
     objects = DonneesUtilisateur.as_manager()
 

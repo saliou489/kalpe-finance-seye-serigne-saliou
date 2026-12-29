@@ -11,7 +11,7 @@
     <dt>Source</dt><dd>{{ t.source }}</dd>
     {% if t.reference_origine %}<dt>Référence</dt><dd>{{ t.reference_origine }}</dd>{% endif %}
     {% if t.type_operation %}<dt>Type d'opération</dt><dd>{{ t.type_operation }}</dd>{% endif %}
-    <dt>Catégorie</dt><dd>{{ t.categorie|default:"Non classée" }}</dd>
+    <dt>Catégorie</dt><dd>{% include "depenses/_categorie.html" %}</dd>
     {% if t.score_confiance is not None %}<dt>Score de confiance</dt><dd>{% include "depenses/_score.html" %}</dd>{% endif %}
     {% if t.origine_categorie %}<dt>Classée par</dt><dd>{{ t.get_origine_categorie_display }}</dd>{% endif %}
   </dl>

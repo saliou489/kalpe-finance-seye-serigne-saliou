@@ -1,17 +1,20 @@
 """Transactions et imports de l'utilisateur connecté ; les transactions existent aussi en JSON.
 
-Aucune vue n'appelle Transaction.objects ni Import.objects autrement que par .pour(request.user).
+Aucune vue n'appelle les objets Transaction, Import ou Correction autrement que par .pour(request.user).
 """
 
 from django.conf import settings
+from django.contrib import messages
 from django.core.exceptions import TooManyFilesSent
 from django.core.paginator import Paginator
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
-from django.views.decorators.http import require_http_methods, require_safe
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
+from depenses import corrections
 from depenses.importation import importer_releve
-from depenses.models import Import, Transaction
+from depenses.models import Categorie, Correction, Import, Transaction
 from depenses.releves import FichierRefuse
 
 
@@ -51,6 +54,7 @@ def liste(request):
         "filtre": filtre,
         "nb_toutes": toutes.count(),
         "nb_a_verifier": a_verifier.count(),
+        "categories": Categorie.objects.order_by("libelle"),
     }
     return render(request, "depenses/liste.html", contexte)
 
@@ -59,7 +63,65 @@ def liste(request):
 def detail(request, transaction_id):
     # La transaction d'un autre n'est pas dans la liste filtrée : 404, comme si elle n'existait pas
     transaction = get_object_or_404(mes_transactions(request), pk=transaction_id)
-    return render(request, "depenses/detail.html", {"t": transaction})
+    return render(request, "depenses/detail.html",
+                  {"t": transaction, "categories": Categorie.objects.order_by("libelle")})
+
+
+# --- Corrections (EF6)
+
+
+def mes_preferences(request):
+    return (Correction.objects.pour(request.user).filter(retenue=True)
+            .select_related("transaction", "categorie_corrigee"))
+
+
+@require_POST
+def corriger(request, transaction_id):
+    transaction = get_object_or_404(mes_transactions(request), pk=transaction_id)
+    suite = request.POST.get("suite", "")
+    # Une page de l'application seulement, jamais un autre site
+    if not (suite.startswith("/") and url_has_allowed_host_and_scheme(suite, allowed_hosts=None)):
+        suite = "transactions"
+    # Recherche dans les 15 catégories, et non dans la base : une valeur trafiquée ne peut pas la gêner
+    categorie = Categorie.objects.in_bulk().get(request.POST.get("categorie"))
+    if categorie is None:
+        messages.error(request, "Choisissez une catégorie dans la liste.")
+        return redirect(suite)
+    correction = corrections.corriger(transaction, categorie)
+    if not correction.retenue:
+        messages.success(request, f"« {transaction.libelle} » est en {categorie}. Ce libellé ne dit pas chez qui : "
+                                  "les autres opérations ne changeront pas.")
+        return redirect(suite)
+    messages.success(request, f"C'est retenu : « {transaction.libelle} » ira en {categorie}, "
+                              "dès le prochain relevé importé.")
+    return redirect("correction", correction.id) if corrections.operations_a_changer(correction) else redirect(suite)
+
+
+@require_http_methods(["GET", "HEAD", "POST"])
+def proposer(request, correction_id):
+    """Opérations déjà importées du même commerce : elles ne changent que si l'utilisateur le demande (D-21)."""
+    correction = get_object_or_404(mes_preferences(request), pk=correction_id)
+    if request.method == "POST":
+        nombre = corrections.changer_operations(correction, request.POST.getlist("operations"))
+        messages.success(request, f"Opérations changées : {nombre}.")
+        return redirect("transactions")
+    contexte = {"c": correction, "operations": corrections.operations_a_changer(correction)}
+    return render(request, "depenses/proposition.html", contexte)
+
+
+@require_safe
+def mes_corrections(request):
+    preferences = mes_preferences(request).order_by("-date_correction", "-id")
+    return render(request, "depenses/corrections.html", {"page": page_demandee(request, preferences)})
+
+
+@require_POST
+def oublier(request, correction_id):
+    correction = get_object_or_404(mes_preferences(request), pk=correction_id)
+    corrections.oublier(correction)
+    messages.success(request, f"« {correction.transaction.libelle} » est oublié : le modèle classera les prochaines "
+                              "opérations. Celles déjà importées ne changent pas.")
+    return redirect("corrections")
 
 
 def importer_fichier(utilisateur, fichier):

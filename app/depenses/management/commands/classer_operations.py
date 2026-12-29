@@ -23,7 +23,8 @@ class Command(BaseCommand):
         """Rend le nombre d'opérations classées : 0 quand il n'en reste plus, ou sans modèle."""
         # select_for_update : personne ne change ces lignes entre leur lecture et leur classement
         lot = list(Transaction.objects.filter(categorie=None).select_for_update()[:settings.LIGNES_PAR_LOT])
-        if not lot or not classer(lot):
-            return 0  # sans modèle, le démarrage continue : l'application reste utilisable
-        Transaction.objects.bulk_update(lot, ["categorie", "score_confiance", "origine_categorie"])
-        return len(lot)
+        complet = classer(lot)
+        # Sans modèle, les corrections de l'utilisateur ont pu en classer une partie
+        classees = [t for t in lot if t.categorie_id]
+        Transaction.objects.bulk_update(classees, ["categorie", "score_confiance", "origine_categorie"])
+        return len(classees) if complet else 0  # sans modèle, s'arrêter là : l'application reste utilisable
