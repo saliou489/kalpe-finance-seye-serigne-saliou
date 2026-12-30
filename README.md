@@ -46,6 +46,10 @@ Corriger une opération apprend à l'application ce commerce, pour cet utilisate
 3. Importer `U0601_wave_mars_juin.csv` : « Achat Marche Mermoz 4 » et « Marché Mermoz 4 » arrivent en « Famille et cérémonies », classées par « Correction ».
 4. Les mêmes fichiers chez un autre utilisateur restent en « Alimentation ». « Mes corrections » permet d'oublier un choix.
 
+### Voir la prévision
+
+Menu « Prévision » : budget du mois qui suit la dernière opération, par catégorie et au total, avec ses limites. Il faut au moins 3 mois d'historique : `awa` et `moussa` n'en ont qu'un, la page dit combien il en manque. Avec les relevés fournis, importer les 4 fichiers `U0601_*.csv` : la page prévoit juillet 2026. La même chose en JSON : http://localhost:8000/api/previsions/.
+
 ### Tests
 
 Dans un second terminal, l'application étant lancée :
@@ -90,6 +94,14 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/02_categorisation.
 
 Après `python -m ml.nettoyage` : `python -m ml.rejouer` (environ 20 secondes) écrit `predictions/corrections_rejeu.csv` et affiche le taux d'apprentissage, l'effet du seuil et les opérations touchées à tort.
 
+### Prévision du budget
+
+Après `python -m ml.nettoyage` : `python -m ml.prevoir` (moins d'une minute) compare les méthodes, puis écrit `docs/evaluation_prevision.md`, `predictions/budget_juillet_2026.csv` et `modeles/effets_mois.csv`, lu par l'application. Graphiques :
+
+```
+jupyter nbconvert --to notebook --execute --inplace notebooks/03_prevision.ipynb
+```
+
 ## Utilisation de l'IA
 
 | Outil | Usage | Parties concernées |
@@ -98,4 +110,5 @@ Après `python -m ml.nettoyage` : `python -m ml.rejouer` (environ 20 secondes) �
 | Claude Code (Anthropic) | Écriture du code, des tests et de la documentation, à partir de consignes ; propositions de nettoyage soumises à validation | Audit, nettoyage et exploration des données (`ml/audit.py`, `ml/nettoyage.py`, `ml/exploration.py`, `ml/libelles.py`, `ml/config.py`), `notebooks/01_exploration.ipynb`, `tests/test_audit.py`, `tests/test_nettoyage.py`, `tests/test_exploration.py`, `docs/` |
 | Claude Code (Anthropic) | Écriture de la baseline, du modèle et de son évaluation, lecture et classement des erreurs, à partir de consignes ; méthode validée par l'étudiant (D-16, D-17) | `ml/regles.py`, `ml/categorisation.py`, `ml/evaluer.py`, `ml/entrainer.py`, `notebooks/02_categorisation.ipynb`, `tests/test_categorisation.py`, `docs/evaluation_categorisation.md` |
 | Claude Code (Anthropic) | Écriture de la correction apprise et du rejeu, à partir de consignes ; méthode validée par l'étudiant (D-20 à D-24) | `ml/preferences.py`, `ml/rejouer.py`, `app/depenses/corrections.py` et ses pages, `tests/test_preferences.py`, `tests/test_corrections.py` |
+| Claude Code (Anthropic) | Écriture de la prévision, de son évaluation et de sa page, à partir de consignes ; méthode validée par l'étudiant (D-12, D-25, D-26) | `ml/prevision.py`, `ml/prevoir.py`, `app/depenses/previsions.py` et sa page, `notebooks/03_prevision.ipynb`, `tests/test_prevision.py`, `tests/test_previsions_application.py`, `docs/evaluation_prevision.md` |
 | Claude Code (Anthropic) | Écriture de l'application, à partir de consignes | Docker, `app/` (comptes, schéma, transactions, import des relevés, classement des opérations), `tests/test_application.py`, `tests/test_classement.py`, `tests/test_releves.py`, `tests/test_import.py`, `tests/test_exports_bruts.py`, relevés inventés (`tests/donnees/`, `docs/fichiers_exemple/`), `docs/schema.md` |

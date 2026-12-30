@@ -1,4 +1,4 @@
-"""Transactions et imports de l'utilisateur connecté ; les transactions existent aussi en JSON.
+"""Transactions, prévisions et imports de l'utilisateur connecté ; transactions et prévisions existent aussi en JSON.
 
 Aucune vue n'appelle les objets Transaction, Import ou Correction autrement que par .pour(request.user).
 """
@@ -15,7 +15,9 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 from depenses import corrections
 from depenses.importation import importer_releve
 from depenses.models import Categorie, Correction, Import, Transaction
+from depenses.previsions import LIMITES, prevoir_budget_de
 from depenses.releves import FichierRefuse
+from ml import config
 
 
 def mes_transactions(request):
@@ -122,6 +124,23 @@ def oublier(request, correction_id):
     messages.success(request, f"« {correction.transaction.libelle} » est oublié : le modèle classera les prochaines "
                               "opérations. Celles déjà importées ne changent pas.")
     return redirect("corrections")
+
+
+# --- Prévision (EF7)
+
+
+@require_safe
+def previsions(request):
+    contexte = {"b": prevoir_budget_de(request.user), "limites": LIMITES, "mois_minimum": config.MOIS_MINIMUM}
+    return render(request, "depenses/previsions.html", contexte)
+
+
+@require_safe
+def api_previsions(request):
+    return JsonResponse(prevoir_budget_de(request.user) | {"limites": LIMITES})
+
+
+# --- Imports
 
 
 def importer_fichier(utilisateur, fichier):

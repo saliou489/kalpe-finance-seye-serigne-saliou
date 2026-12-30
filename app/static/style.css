@@ -55,6 +55,10 @@ dd { margin: 0; }
 .filtres [aria-current] { color: var(--encre); font-weight: 700; text-decoration: none; }
 .pages { display: flex; justify-content: center; gap: 1rem; margin: 1rem 0; }
 
+/* Prévision : les en-têtes passent à la ligne, sinon la colonne « Prévu » sort de l'écran d'un téléphone */
+.prevision thead .nombre { white-space: normal; }
+tfoot th, tfoot td { border-top: 2px solid var(--trait); border-bottom: 0; color: var(--encre); font-size: 1rem; font-weight: 700; }
+
 /* Corrections : le choix et son bouton sur une ligne */
 select { padding: .35rem; border: 1px solid #8a9896; border-radius: 6px; background: #fff; font: inherit; max-width: 100%; }
 .choix { display: inline-flex; gap: .35rem; align-items: center; }
