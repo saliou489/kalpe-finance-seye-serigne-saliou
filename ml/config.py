@@ -52,3 +52,10 @@ MIN_LIBELLES = 2  # un morceau vu une seule fois n'apprend rien d'utile sur un a
 SEUIL_COMMERCE = 0.85  # ressemblance à partir de laquelle deux noms désignent le même commerce
 SEUILS_ESSAYES = [0.75, 0.80, 0.85, 0.90, 0.95, 1.0]  # comparés par ml/rejouer.py
 COMPARAISONS_EN_CACHE = 50_000  # les mêmes noms reviennent souvent ; la limite protège la mémoire du serveur
+
+# Prévision (D-25, D-26)
+EFFETS_MOIS = RACINE / "modeles" / "effets_mois.csv"  # lu par l'application, sans aucune donnée personnelle
+MOIS_COMPARES = 3  # avril, mai et juin 2026 : la comparaison exigée par le cahier
+MOIS_DETAILLES = 12  # la même mesure sur un an, pour voir si le résultat est stable
+MOIS_MINIMUM = 3  # en dessous, l'application ne prévoit rien : une médiane de 1 ou 2 mois ne veut rien dire
+HISTORIQUES_ESSAYES = [3, 6, 12]  # en mois : un nouvel utilisateur n'a presque jamais un an de relevés

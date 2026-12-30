@@ -65,6 +65,20 @@ Une correction retient le **commerce**, pas la catégorie (`ml/preferences.py`, 
 - **Application** : effet dès l'import suivant, pour cet utilisateur seulement. Pour le passé, elle propose et l'utilisateur décide (D-21). 1 000 lignes avec 100 corrections : 3 à 4 s.
 - **Limites** : deux noms courts et proches se confondent (« Taxi Ka », « Taxi Kane ») ; un envoi n'est reconnu qu'au libellé identique, ce que le rejeu ne mesure pas.
 
+## Prévision
+
+Détail dans `docs/evaluation_prevision.md` et `notebooks/03_prevision.ipynb`. Chaque mois est prévu avec les seuls mois d'avant.
+
+| WAPE (plus bas = mieux) | Moyenne 3 mois | Moyenne 12 mois | Médiane | **Médiane et effet du mois** (D-25) |
+|---|---|---|---|---|
+| Avril, mai, juin 2026 | 0,623 | 0,559 | 0,526 | **0,517** |
+| 12 derniers mois | 0,616 | 0,557 | 0,525 | **0,518** |
+
+- **Fêtes** : l'effet du mois aide surtout ces mois-là (0,499 contre 0,527 pour la médiane). Il se trompe quand la fête change de mois : la Tabaski de juin 2025 gonfle à tort juin 2026. Le Magal du 2 août 2026 n'est pas ajouté à juillet (D-12).
+- **Montants 100 fois trop grands** : remis dans l'historique, ils coûtent 0,058 à la moyenne de 3 mois, rien à la médiane, 0,010 à la méthode retenue.
+- **Presque imprévisibles** : SANTE, EDUC et FRAIS (WAPE d'environ 1), absentes environ un mois sur deux ou plus. La somme des catégories est donc trop basse ; l'application prévoit le total à part et affiche l'écart en « Imprévus » (D-26).
+- **Limite** : avec 6 mois de relevés, comme les comptes de démonstration, le WAPE moyen monte à 0,546 ; avec 3 mois, à 0,593.
+
 ## Architecture et schéma
 
 L'application Django et PostgreSQL tournent dans deux conteneurs ; `docker compose up` crée les tables, les 15 catégories et deux comptes de démonstration. Le schéma est dans `docs/schema.md`.

@@ -5,5 +5,7 @@ tests/donnees/*.csv -text
 docs/fichiers_exemple/*.csv -text
 # Fichiers notés : mêmes octets sur tous les systèmes, sinon le test de format échoue sous Windows
 predictions/*.csv text eol=lf
+# Effets de mois, écrits par ml/prevoir.py : même raison
+modeles/*.csv text eol=lf
 # Modèle entraîné (D-18) : la moindre conversion le rendrait illisible
 *.joblib binary
