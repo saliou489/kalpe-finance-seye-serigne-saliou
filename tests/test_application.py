@@ -209,10 +209,21 @@ def test_demonstration_montre_chaque_alerte_et_la_correction_apprise(client, mon
     par_mois = [operations.filter(date_heure__month=m).count() for m in range(1, 7)]
     assert sum(par_mois) == 160 and all(20 <= n <= 30 for n in par_mois)
 
-    # Parcours du README : l'achat de mars corrigé, celui de mai est proposé
-    mars, mai = operations.filter(libelle="Boutique Mode Sandaga").order_by("date_heure")
-    page = client.post(f"/transactions/{mars.id}/corriger/", {"categorie": "HABILL"}, follow=True).content.decode()
-    assert f'value="{mai.id}"' in page and "Mettre en Habillement et beauté" in page
+    # Parcours du README : l'achat de juin corrigé, l'alerte de l'alimentation disparaît
+    presque = t["alertes"][1]
+    assert (presque["code"], presque["depense"], presque["pourcent"]) == ("ALIM", 44500, 89)
+    mars, mai, juin = operations.filter(libelle="Boutique Mode Sandaga").order_by("date_heure")
+    page = client.post(f"/transactions/{juin.id}/corriger/", {"categorie": "HABILL"}, follow=True).content.decode()
+    assert f'value="{mars.id}"' in page and f'value="{mai.id}"' in page and "Mettre en Habillement et beauté" in page
+    # Avant même de répondre à la proposition, puis après l'avoir acceptée
+    for _ in range(2):
+        apres = client.get("/api/tableau-de-bord/").json()
+        assert [(a["code"], a["etat"]) for a in apres["alertes"]] == [("RESTO", "depasse"), ("FACTURE", "risque")]
+        [alimentation] = [c for c in apres["categories"] if c["code"] == "ALIM"]
+        assert (alimentation["montant"], alimentation["pourcent_plafond"]) == (34500, 69)
+        assert apres["total_depenses"] == t["total_depenses"]
+        client.post(f"/corrections/{Correction.objects.get().id}/", {"operations": [mars.id, mai.id]})
+    assert set(operations.filter(libelle="Boutique Mode Sandaga").values_list("categorie", flat=True)) == {"HABILL"}
 
 
 def test_pas_de_compte_de_demonstration_sans_mot_de_passe(monkeypatch):

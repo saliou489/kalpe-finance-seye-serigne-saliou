@@ -86,8 +86,9 @@ def test_en_francs():
 
 
 def test_wape_et_biais():
-    reel, prevu = pd.Series([100, 0, 300]), pd.Series([50, 50, 300])
-    assert (prevision.wape(reel, prevu), prevision.biais(reel, prevu)) == (0.25, 0)
+    reel, prevu = pd.Series([100, 0, 300]), pd.Series([50, 50, 400])
+    # Écarts : 200. On divise par le réel (400), pas par le prévu (500), qui donnerait 0,4
+    assert (prevision.wape(reel, prevu), prevision.biais(reel, prevu)) == (0.5, 0.25)
 
 
 # --- Préparation des dépenses (D-06, D-07)

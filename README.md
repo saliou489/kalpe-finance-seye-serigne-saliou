@@ -36,7 +36,7 @@ Se connecter en `awa`. La page d'accueil montre juin 2026, le dernier mois de se
 2. Choisir « 3 mois » ou des dates : la période reste dans l'adresse. Un plafond étant mensuel, les alertes portent sur le dernier mois de la période.
 3. Cliquer sur une catégorie : ses opérations de la période.
 4. « Mes plafonds » : un montant est proposé par catégorie ; rien n'est enregistré sans validation.
-5. Dans « Transactions », le modèle a mis « Boutique Mode Sandaga » en Alimentation. La mettre en « Habillement et beauté » : l'application propose de changer aussi l'autre achat, et le tableau de bord suit aussitôt.
+5. Dans « Transactions », le modèle a mis en Alimentation l'achat « Boutique Mode Sandaga » du 9 juin (10 000 F). Choisir « Habillement et beauté », puis « Valider » : l'application propose de changer aussi les deux autres achats, de mars et de mai. Cliquer sur « Mettre en Habillement et beauté », puis revenir au « Tableau de bord » : l'Alimentation est passée de 89 % à 69 % de son plafond, et son alerte a disparu.
 
 La même chose en JSON : http://localhost:8000/api/tableau-de-bord/ (mêmes filtres : `?periode=3mois`, ou `?periode=dates&du=2026-04-01&au=2026-05-15`).
 

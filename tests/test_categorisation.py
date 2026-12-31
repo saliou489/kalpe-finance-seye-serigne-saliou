@@ -101,6 +101,19 @@ def test_la_regle_du_libelle_s_apprend_sans_la_validation():
     assert (bus["sans_regle"], bus["avec_regle"]) == ("ALIM", "ALIM")
 
 
+def test_etiquettes_fausses_retirees_mais_mesurees():  # RV02 n° 4
+    # Un achat ne peut pas être un salaire : l'étape 6 vide l'étiquette, sans connaître la bonne
+    t = pd.concat([historique("Taxi", "U1", ["TRANSP"] * 20), historique("Taxi", "U2", ["TRANSP", "TRANSP", "REVENU", ""])],
+                  ignore_index=True)
+    _, evalue = evaluer.preparer_groupe(t, range(20), range(20, 24), UTILISATEURS)
+    assert evalue["sans_regle"].tolist() == ["TRANSP", "TRANSP", "", ""]
+    assert evalue["avant_retrait"].tolist() == ["TRANSP", "TRANSP", "REVENU", ""]
+    evalue = evalue.assign(groupe=1, modele="TRANSP", modele_nouveaux="TRANSP")
+    assert len(evaluer.etiquettes_retirees(evalue)) == 1
+    # Comptée : TRANSP a 2 justes sur 3 réponses (F1 de 0,8), REVENU n'est jamais trouvé (F1 de 0)
+    assert "| 1,000 | 0,400 |" in "\n".join(evaluer.ecrire_etiquettes_retirees(evalue))
+
+
 def test_part_de_commerces_nouveaux():
     train = operations(*[("Achat Taxi Yoff", 1000, "debit")] * 10)
     test = operations(*[("CB TAXI YOFF", 1000, "debit"), ("Groupe Kane", 1000, "debit")] * 10, ("Rare", 1000, "debit"))

@@ -110,6 +110,21 @@ def test_sans_donnees_avant_pas_de_pourcentage(client_awa, awa):
         assert "Pas de comparaison" in page and "vos relevés commencent en avril 2026" in page and "+100" not in page
 
 
+def test_periode_apres_les_releves_rien_importe_et_alertes_du_dernier_mois(client_awa, awa):
+    trois_mois(awa)
+    enregistrer(awa, {"ALIM": 12000})
+    juillet = {"periode": "dates", "du": "2026-07-01", "au": "2026-07-31"}
+    t = client_awa.get(API, juillet).json()
+    assert (t["total_depenses"], t["comparaison"]["disponible"], t["comparaison"]["rien_importe"]) == (0, False, True)
+    page = texte(client_awa.get("/", juillet))
+    assert "Rien n'a été importé pour cette période" in page and "de moins" not in page and "100 %" not in page
+    # Les alertes restent celles de juin, le mois de référence : juillet, sans relevé, n'en aurait qu'une fausse idée
+    assert (t["mois_des_alertes"], [a["etat"] for a in t["alertes"]]) == ("2026-06-01", ["presque"])
+    # Une période qui commence avant la dernière opération se compare toujours
+    juin_et_juillet = {"periode": "dates", "du": "2026-06-01", "au": "2026-07-31"}
+    assert client_awa.get(API, juin_et_juillet).json()["comparaison"]["rien_importe"] is False
+
+
 def test_periode_d_avant_connue_mais_sans_depense(client_awa, awa):
     depenser(awa, "2026-05", 70000, "REVENU", sens="credit")
     depenser(awa, "2026-06", 1000)

@@ -55,7 +55,8 @@
     <p class="valeur">{{ t.total_depenses|intcomma }} FCFA</p>
     {% with c=t.comparaison %}
     <p class="discret">
-      {% if not c.disponible %}Pas de comparaison avec la période d'avant ({{ c.en_lettres }}) : vos relevés commencent en {{ t.premiere_operation|date:"F Y" }}.
+      {% if c.rien_importe %}Rien n'a été importé pour cette période : vos relevés s'arrêtent le {{ t.derniere_operation|date:"j F Y" }}. Pas de comparaison avec la période d'avant.
+      {% elif not c.disponible %}Pas de comparaison avec la période d'avant ({{ c.en_lettres }}) : vos relevés commencent en {{ t.premiere_operation|date:"F Y" }}.
       {% else %}{% if c.ecart > 0 %}{{ c.ecart|intcomma }} de plus{% elif c.ecart < 0 %}{{ c.ecart|cut:"-"|intcomma }} de moins{% else %}Autant{% endif %}{% if c.ecart and c.ecart_pourcent is not None %} ({% if c.ecart > 0 %}+{% else %}−{% endif %}{{ c.ecart_pourcent|cut:"-"|intcomma }} %){% endif %} que la période d'avant ({{ c.en_lettres }} : {{ c.depenses|intcomma }}).{% endif %}
     </p>
     {% endwith %}

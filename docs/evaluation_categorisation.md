@@ -7,6 +7,7 @@
 - **GroupKFold à 5 groupes, par utilisateur** : chaque utilisateur du train est évalué une fois, par un modèle qui ne l'a jamais vu, comme dans le test.
 - **Pas de fuite** : dans chaque groupe, on repart des étiquettes d'avant l'étape 5 du nettoyage. Les catégories majoritaires par libellé, le vocabulaire et le modèle sont réappris sans les utilisateurs de validation.
 - **Deux jeux d'étiquettes de validation** : *sans* l'étape 5, et *avec* l'étape 5 apprise à l'entraînement.
+- **1 580 étiquettes jugées fausses sont retirées** de la validation ; l'effet sur le score est mesuré plus bas.
 - F1 macro : moyenne des F1 des 15 catégories, chacune comptant autant. C'est la mesure notée.
 - Les mots-clés de la baseline ont été choisis en lisant une partie du train : elle n'est donc pas désavantagée face au modèle.
 
@@ -37,6 +38,17 @@ Part de bonnes réponses, sans étape 5 : baseline 85,2 %, modèle 96,0 %.
 | **Modèle, commerces nouveaux comme dans le test** | **0,939** |
 
 C'est l'estimation la plus honnête de la note attendue. Le score de confiance est alors plus optimiste : 95,9 % annoncés en moyenne, 94,2 % de bonnes réponses. Limite : la part de commerces cachés est la même, mais leur choix est un tirage au hasard.
+
+## Étiquettes retirées de la validation
+
+**1 580 étiquettes jugées fausses ne sont pas comptées** dans les autres scores de ce document : catégorie impossible pour le type d'opération, ou loyer payé par un hébergé. La bonne catégorie est inconnue, donc on ne peut pas dire si le modèle a raison. Il redonne l'étiquette jugée fausse 0 fois ; dans la colonne de droite, toutes les autres comptent comme des erreurs du modèle.
+
+| F1 macro moyen | Sans ces étiquettes | En les comptant |
+|---|---|---|
+| Modèle, commerces tous connus | 0,956 | 0,951 |
+| Modèle, commerces nouveaux comme dans le test | 0,939 | 0,934 |
+
+Si les réponses du test contiennent les mêmes erreurs, la note attendue est plutôt celle de droite.
 
 ## Ce que change chaque choix
 

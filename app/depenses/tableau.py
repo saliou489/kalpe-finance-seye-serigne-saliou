@@ -99,8 +99,7 @@ def operations_de(utilisateur, periode):
 
 def depenses_par_categorie(utilisateur, periode):
     """Au plus 12 montants : PostgreSQL fait les additions."""
-    sommes = operations_de(utilisateur, periode).depenses().values_list("categorie_id").annotate(Sum("montant_fcfa"))
-    return dict(sommes.order_by())  # order_by() : le tri par défaut, par date, empêcherait de regrouper
+    return dict(operations_de(utilisateur, periode).depenses().values_list("categorie_id").annotate(Sum("montant_fcfa")))
 
 
 def historique(utilisateur):
@@ -112,11 +111,14 @@ def historique(utilisateur):
 # --- Parties du tableau de bord
 
 
-def comparer(utilisateur, periode, total, premier_jour):
-    """Écart avec la période d'avant. Pas d'écart si elle commence avant les relevés : il serait trompeur."""
+def comparer(utilisateur, periode, total, premier_jour, dernier_jour):
+    """Écart avec la période d'avant. Pas d'écart si l'une des deux n'a pas de relevés : il serait trompeur."""
     avant = periode.precedente()
-    bilan = {"en_lettres": str(avant), "debut": avant.debut, "fin": avant.fin, "disponible": False}
-    if avant.debut < premier_jour.replace(day=1):
+    # Après la dernière opération, 0 F ne veut pas dire « rien dépensé » mais « rien importé »
+    rien_importe = periode.debut > dernier_jour
+    bilan = {"en_lettres": str(avant), "debut": avant.debut, "fin": avant.fin, "disponible": False,
+             "rien_importe": rien_importe}
+    if rien_importe or avant.debut < premier_jour.replace(day=1):
         return bilan
     depenses = sum(depenses_par_categorie(utilisateur, avant).values())
     ecart = total - depenses
@@ -131,7 +133,7 @@ def evolution(utilisateur, periode, dernier_mois, premier_jour):
     nombre = max(min(max(nombre, config.MOIS_EVOLUTION_MIN), depuis, config.MOIS_EVOLUTION_MAX), 1)
     fenetre = mois_entiers(dernier_mois, nombre)
     sommes = (operations_de(utilisateur, fenetre).depenses().annotate(debut=TruncMonth("date_heure"))
-              .values_list("debut").annotate(Sum("montant_fcfa")).order_by())
+              .values_list("debut").annotate(Sum("montant_fcfa")))
     montants = {timezone.localtime(debut).date(): montant for debut, montant in sommes}
     mois = [ajouter_mois(fenetre.debut, i) for i in range(nombre)]
     plus_haut = max(montants.values(), default=0) or 1
@@ -186,7 +188,7 @@ def construire_tableau(utilisateur, parametres):
         "periode": {"debut": periode.debut, "fin": periode.fin, "en_lettres": str(periode),
                     "mois_entiers": periode.nb_mois_entiers},
         "total_depenses": total,
-        "comparaison": comparer(utilisateur, periode, total, premier_jour),
+        "comparaison": comparer(utilisateur, periode, total, premier_jour, dernier_jour),
         "premiere_operation": premier_jour,
         **a_part,
         "mois_des_alertes": mois_alertes,

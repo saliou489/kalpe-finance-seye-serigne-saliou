@@ -46,6 +46,7 @@ Détail dans `docs/evaluation_categorisation.md` et `notebooks/02_categorisation
 - **Modèle** (D-17) : régression logistique sur des morceaux de mots, des mots, le montant et le sens. Le type d'opération n'apporte rien et manque dans les relevés Wave et banque. Garder les petits numéros (D-16) fait gagner 0,025.
 - **Erreurs** (4,0 % des lignes) : envoi sans motif 42 %, commerce à plusieurs activités 32 % (« Station Shop Baobab » : carburant ou repas), nom déformé 14 %, étiquette sans doute fausse 12 %. Dans près de trois cas sur quatre, l'information manque : seule la correction de l'utilisateur peut trancher.
 - **Score de confiance** : fiable au-dessus de 0,8 ; trop optimiste en dessous (54 % annoncés, 46 % de bonnes réponses).
+- **Étiquettes retirées** : ces scores ne comptent pas 1 580 étiquettes jugées fausses, dont la bonne valeur est inconnue. En les comptant, 0,956 devient 0,951 et 0,939 devient 0,934.
 - **Limites** : un commerce inconnu au nom sans indice (« Mariama Business 3 ») est deviné ; FACTURE, FRAIS, RETRAIT, REVENU et TELECOM semblent parfaites car leur étiquette est déduite du type.
 
 ### Dans l'application
@@ -63,7 +64,7 @@ Une correction retient le **commerce**, pas la catégorie (`ml/preferences.py`, 
 - **Seuil** : à 0,75, 99,05 % mais 774 opérations touchées à tort sur 167 739 ; à 0,85, 78 ; à 0,95, 94,23 % et une seule.
 - **Raccourci écarté** : déduire la réponse de la catégorie initiale donne 100 % au rejeu, mais corriger un restaurant déplacerait tous les restaurants.
 - **Application** : effet dès l'import suivant, pour cet utilisateur seulement. Pour le passé, elle propose et l'utilisateur décide (D-21). 1 000 lignes avec 100 corrections : 3 à 4 s.
-- **Limites** : deux noms courts et proches se confondent (« Taxi Ka », « Taxi Kane ») ; un envoi n'est reconnu qu'au libellé identique, ce que le rejeu ne mesure pas.
+- **Limites** : deux noms courts et proches se confondent (« Taxi Ka », « Taxi Kane ») ; un envoi n'est reconnu qu'au libellé identique, ce que le rejeu ne mesure pas. L'import ralentit avec le nombre de commerces corrigés : 1 000 libellés tous différents demandent 3,4 s avec 94 commerces, mais 11,1 s avec 431 (mesure de la relecture 2), au-delà des 10 s visées ; dans les données fournies, personne ne dépasse 88 corrections.
 
 ## Prévision
 
@@ -81,7 +82,7 @@ Détail dans `docs/evaluation_prevision.md` et `notebooks/03_prevision.ipynb`. C
 
 ## Tableau de bord et alertes
 
-La page d'accueil montre le dernier mois des relevés, et non celui du jour : total, écart avec la période d'avant, dépenses par catégorie face au plafond, évolution par mois. Sans relevés plus anciens, elle le dit au lieu d'afficher un pourcentage trompeur.
+La page d'accueil montre le dernier mois des relevés, et non celui du jour : total, écart avec la période d'avant, dépenses par catégorie face au plafond, évolution par mois. Sans relevés plus anciens, ou après la dernière opération, elle le dit au lieu d'afficher un pourcentage trompeur.
 
 - **Alertes** (D-27), une par catégorie : « dépassé », « presque atteint » dès 80 %, « risque le mois prochain » si la prévision passe le plafond. Une seule fonction les calcule, pour la page et l'API.
 - **Plafonds** (D-28) : proposés à partir de la prévision plus 10 %, enregistrés seulement par l'utilisateur.

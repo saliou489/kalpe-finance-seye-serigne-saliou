@@ -55,14 +55,16 @@ def decouper(t, groupes=config.GROUPES):
 def preparer_groupe(t, entrainement, validation, utilisateurs):
     """Étiquettes du groupe, sans fuite. `t` est le tableau d'avant l'étape 5 du nettoyage.
 
-    La validation porte deux étiquettes : `sans_regle` (étape 5 sautée) et `avec_regle` (étape 5 apprise
-    sur les seuls utilisateurs d'entraînement). Une étiquette vide n'est pas comptée.
+    La validation porte trois étiquettes : `sans_regle` (étape 5 sautée), `avec_regle` (étape 5 apprise sur
+    les seuls utilisateurs d'entraînement) et `avant_retrait` (celles que l'étape 6 juge fausses y sont encore).
+    Une étiquette vide n'est pas comptée.
     """
     majoritaires = apprendre_categories_majoritaires(t.iloc[entrainement])
     appris = etapes_finales(t.iloc[entrainement], majoritaires, utilisateurs)["final"]
     evalue = etapes_finales(t.iloc[validation], SANS_REGLE, utilisateurs)["final"]
     avec = etapes_finales(t.iloc[validation], majoritaires, utilisateurs)["final"]
-    evalue = evalue.rename(columns={"categorie": "sans_regle"}).assign(avec_regle=avec["categorie"])
+    evalue = evalue.rename(columns={"categorie": "sans_regle"}).assign(
+        avec_regle=avec["categorie"], avant_retrait=t["categorie"].iloc[validation])
     return appris[appris["apprentissage"]], evalue[evalue["libelle"] != ""]
 
 
@@ -234,6 +236,37 @@ def ecrire_commerces_nouveaux(validation, part_nouveaux):
     ]
 
 
+def etiquettes_retirees(validation):
+    """Lignes dont l'étape 6 a vidé l'étiquette : elle est fausse, mais la bonne est inconnue."""
+    return validation[(validation["sans_regle"] == "") & (validation["avant_retrait"] != "")]
+
+
+def ecrire_etiquettes_retirees(validation):
+    """Retirer des étiquettes peut flatter le score : on montre donc aussi ce qu'il vaut en les comptant."""
+    retirees = etiquettes_retirees(validation)
+    redonnees = int((retirees["modele"] == retirees["avant_retrait"]).sum())
+    lignes = []
+    for nom, predites in [("Modèle, commerces tous connus", "modele"),
+                          ("Modèle, commerces nouveaux comme dans le test", "modele_nouveaux")]:
+        sans, avec = [scores_par_groupe(validation, e, predites).mean() for e in ["sans_regle", "avant_retrait"]]
+        lignes.append(f"| {nom} | {decimal(sans)} | {decimal(avec)} |")
+    return [
+        "## Étiquettes retirées de la validation",
+        "",
+        f"**{nombre(len(retirees))} étiquettes jugées fausses ne sont pas comptées** dans les autres "
+        "scores de ce document : catégorie impossible pour le type d'opération, ou loyer payé par un hébergé. La bonne "
+        f"catégorie est inconnue, donc on ne peut pas dire si le modèle a raison. Il redonne l'étiquette jugée fausse "
+        f"{nombre(redonnees)} fois ; dans la colonne de droite, toutes les autres comptent comme des erreurs du modèle.",
+        "",
+        "| F1 macro moyen | Sans ces étiquettes | En les comptant |",
+        "|---|---|---|",
+        *lignes,
+        "",
+        "Si les réponses du test contiennent les mêmes erreurs, la note attendue est plutôt celle de droite.",
+        "",
+    ]
+
+
 def ecrire_rapport(validation, comparaison, part_nouveaux):
     connue = validation[validation["sans_regle"] != ""]
     exactitude = {nom: accuracy_score(connue["sans_regle"], connue[nom]) for nom in ["baseline", "modele"]}
@@ -250,6 +283,8 @@ def ecrire_rapport(validation, comparaison, part_nouveaux):
         "- **Pas de fuite** : dans chaque groupe, on repart des étiquettes d'avant l'étape 5 du nettoyage. Les catégories "
         "majoritaires par libellé, le vocabulaire et le modèle sont réappris sans les utilisateurs de validation.",
         "- **Deux jeux d'étiquettes de validation** : *sans* l'étape 5, et *avec* l'étape 5 apprise à l'entraînement.",
+        f"- **{nombre(len(etiquettes_retirees(validation)))} étiquettes jugées fausses sont retirées** de la validation ; "
+        "l'effet sur le score est mesuré plus bas.",
         f"- F1 macro : moyenne des F1 des {validation['modele'].nunique()} catégories, chacune comptant autant. "
         "C'est la mesure notée.",
         "- Les mots-clés de la baseline ont été choisis en lisant une partie du train : elle n'est donc pas désavantagée "
@@ -269,6 +304,7 @@ def ecrire_rapport(validation, comparaison, part_nouveaux):
         f"modèle {pourcent(exactitude['modele'])}.",
         "",
         *ecrire_commerces_nouveaux(validation, part_nouveaux),
+        *ecrire_etiquettes_retirees(validation),
         "## Ce que change chaque choix",
         "",
         "Écart mesuré sur les mêmes groupes que le modèle retenu, étiquettes sans étape 5.",
@@ -309,7 +345,8 @@ def main():
     validation, comparaison = evaluer(t, utilisateurs, part_nouveaux)
 
     colonnes = ["transaction_id", "user_id", "groupe", "type_operation", "libelle", "montant_fcfa", "sens",
-                "categorie_origine", "sans_regle", "avec_regle", "baseline", "modele", "score", "modele_nouveaux", "score_nouveaux"]
+                "categorie_origine", "sans_regle", "avec_regle", "avant_retrait", "baseline", "modele", "score", "modele_nouveaux",
+                "score_nouveaux"]
     validation[colonnes].to_csv(config.VALIDATION, index=False, encoding="utf-8")
     (config.DOCS / "evaluation_categorisation.md").write_text(
         ecrire_rapport(validation, comparaison, part_nouveaux), encoding="utf-8", newline="\n")

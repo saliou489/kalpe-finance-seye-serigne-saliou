@@ -4,6 +4,7 @@ import time
 
 import pytest
 from django.core.management import call_command
+from django.test import Client
 
 from depenses import classement
 from depenses.importation import importer_releve
@@ -194,6 +195,27 @@ def test_corrections_d_un_autre_introuvables(client_awa, client, awa, moussa):
     assert "Garage Moussa" not in client_awa.get("/corrections/").content.decode()
     c.refresh_from_db()
     assert categories([t]) == ["ALIM"] and c.retenue and Correction.objects.count() == 1
+
+
+def test_deux_utilisateurs_corrigent_le_meme_commerce(client_awa, awa, moussa):  # RV02 n° 3
+    a_corriger, a_proposer = importer(awa, "Boucherie Liberté", "CB Boucherie Liberté")
+    a_lui, autre_a_lui = importer(moussa, "Boucherie Liberté", "CB Boucherie Liberté")
+    client_moussa = Client()
+    client_moussa.force_login(moussa)
+    corriger(client_moussa, a_lui, "LOISIR")
+    avant = categories([a_lui, autre_a_lui])
+
+    # awa corrige après moussa : la page ne propose que son opération à elle
+    page = client_awa.get(corriger(client_awa, a_corriger, "FAMILLE").url)
+    assert [t.id for t in page.context["operations"]] == [a_proposer.id]
+    client_awa.post(page.request["PATH_INFO"], {"operations": [a_proposer.id, autre_a_lui.id]})
+    assert categories([a_corriger, a_proposer]) == ["FAMILLE", "FAMILLE"]
+    assert categories([a_lui, autre_a_lui]) == avant
+
+    # La préférence de moussa tient toujours : chacun garde la sienne à l'import suivant
+    assert Correction.objects.pour(moussa).get().retenue
+    suites = [importer(u, "PAIEMENT MARCHAND BOUCHERIE LIBERTE", lot="B") for u in (awa, moussa)]
+    assert [categories(s) for s in suites] == [["FAMILLE"], ["LOISIR"]]
 
 
 def test_un_simple_lien_ne_corrige_pas_et_un_visiteur_est_redirige(client_awa, awa):
