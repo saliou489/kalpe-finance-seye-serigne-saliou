@@ -43,7 +43,7 @@ def modele_ou_rien():
 
 
 def _predire(modele, transactions):
-    # Importés ici : scikit-learn est long à charger, et migrate ou creer_demo n'en ont pas besoin
+    # Importés ici : scikit-learn est long à charger, et migrate n'en a pas besoin
     import pandas as pd
 
     from ml import categorisation

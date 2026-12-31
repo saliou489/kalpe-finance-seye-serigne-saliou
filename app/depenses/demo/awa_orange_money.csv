@@ -1,0 +1,52 @@
+Référence;Date;Opération;Libellé;Sens;Montant
+OMAWA0001;03/01/2026 16:18;transfert_envoye;Tontine des collègues;Débit;20 000 FCFA
+OMAWA0002;04/01/2026 08:46;paiement_facture;Recharge Woyofal;Débit;7 000 FCFA
+OMAWA0003;05/01/2026 12:09;paiement_marchand;Taxi Liberté 6;Débit;2 500 FCFA
+OMAWA0004;08/01/2026 09:59;achat_credit;Achat crédit téléphone;Débit;2 000 FCFA
+OMAWA0005;14/01/2026 17:12;transfert_recu;Reçu de Ndèye F. tissus;Crédit;26 000 FCFA
+OMAWA0006;17/01/2026 09:24;paiement_marchand;Yango course;Débit;1 500 FCFA
+OMAWA0007;19/01/2026 15:34;paiement_facture;Recharge Woyofal;Débit;5 000 FCFA
+OMAWA0008;21/01/2026 14:05;achat_credit;Pass internet mensuel;Débit;5 000 FCFA
+OMAWA0009;03/02/2026 10:15;transfert_envoye;Tontine des collègues;Débit;20 000 FCFA
+OMAWA0010;04/02/2026 18:31;paiement_facture;Recharge Woyofal;Débit;7 500 FCFA
+OMAWA0011;08/02/2026 18:29;achat_credit;Achat crédit téléphone;Débit;2 000 FCFA
+OMAWA0012;09/02/2026 21:49;paiement_marchand;Taxi Yoff Aéroport;Débit;2 500 FCFA
+OMAWA0013;14/02/2026 19:37;transfert_recu;Reçu de Ndèye F. tissus;Crédit;23 000 FCFA
+OMAWA0014;15/02/2026 18:52;transfert_envoye;Envoi à Mbaye G. baptême;Débit;10 000 FCFA
+OMAWA0015;16/02/2026 20:20;paiement_marchand;Taxi Yoff Aéroport;Débit;1 500 FCFA
+OMAWA0016;19/02/2026 14:56;paiement_facture;Recharge Woyofal;Débit;5 000 FCFA
+OMAWA0017;21/02/2026 10:16;achat_credit;Pass internet mensuel;Débit;5 000 FCFA
+OMAWA0018;03/03/2026 16:49;transfert_envoye;Tontine des collègues;Débit;20 000 FCFA
+OMAWA0019;04/03/2026 18:32;paiement_facture;Recharge Woyofal;Débit;8 000 FCFA
+OMAWA0020;07/03/2026 08:46;paiement_marchand;Taxi Yoff Aéroport;Débit;3 000 FCFA
+OMAWA0021;08/03/2026 10:23;achat_credit;Achat crédit téléphone;Débit;2 000 FCFA
+OMAWA0022;14/03/2026 17:20;transfert_recu;Reçu de Ndèye F. tissus;Crédit;15 000 FCFA
+OMAWA0023;19/03/2026 17:12;paiement_facture;Recharge Woyofal;Débit;5 000 FCFA
+OMAWA0024;19/03/2026 20:41;transfert_envoye;Envoi à Maman pour la Korité;Débit;20 000 FCFA
+OMAWA0025;21/03/2026 16:58;paiement_marchand;Yango course;Débit;2 000 FCFA
+OMAWA0026;21/03/2026 20:10;achat_credit;Pass internet mensuel;Débit;5 000 FCFA
+OMAWA0027;03/04/2026 13:04;transfert_envoye;Tontine des collègues;Débit;20 000 FCFA
+OMAWA0028;04/04/2026 19:40;paiement_facture;Recharge Woyofal;Débit;8 000 FCFA
+OMAWA0029;08/04/2026 09:57;achat_credit;Achat crédit téléphone;Débit;2 000 FCFA
+OMAWA0030;09/04/2026 16:28;paiement_marchand;Yango course;Débit;3 000 FCFA
+OMAWA0031;14/04/2026 12:42;transfert_recu;Reçu de Ndèye F. tissus;Crédit;22 000 FCFA
+OMAWA0032;16/04/2026 09:21;paiement_marchand;Taxi Yoff Aéroport;Débit;2 000 FCFA
+OMAWA0033;19/04/2026 08:14;paiement_facture;Recharge Woyofal;Débit;5 500 FCFA
+OMAWA0034;21/04/2026 08:55;achat_credit;Pass internet mensuel;Débit;5 000 FCFA
+OMAWA0035;03/05/2026 21:25;transfert_envoye;Tontine des collègues;Débit;20 000 FCFA
+OMAWA0036;04/05/2026 20:54;paiement_facture;Recharge Woyofal;Débit;8 500 FCFA
+OMAWA0037;07/05/2026 10:17;paiement_marchand;Taxi Yoff Aéroport;Débit;3 000 FCFA
+OMAWA0038;08/05/2026 14:31;achat_credit;Achat crédit téléphone;Débit;2 000 FCFA
+OMAWA0039;14/05/2026 10:24;transfert_recu;Reçu de Ndèye F. tissus;Crédit;16 000 FCFA
+OMAWA0040;19/05/2026 11:10;paiement_facture;Recharge Woyofal;Débit;5 000 FCFA
+OMAWA0041;19/05/2026 15:51;paiement_marchand;Taxi Yoff Aéroport;Débit;1 500 FCFA
+OMAWA0042;21/05/2026 15:13;achat_credit;Pass internet mensuel;Débit;5 000 FCFA
+OMAWA0043;22/05/2026 16:00;transfert_envoye;Envoi à Tonton Pape mouton Tabaski;Débit;85 000 FCFA
+OMAWA0044;03/06/2026 09:00;transfert_envoye;Tontine des collègues;Débit;20 000 FCFA
+OMAWA0045;04/06/2026 18:19;paiement_facture;Recharge Woyofal;Débit;12 000 FCFA
+OMAWA0046;08/06/2026 15:20;achat_credit;Achat crédit téléphone;Débit;2 000 FCFA
+OMAWA0047;09/06/2026 09:56;paiement_marchand;Taxi Yoff Aéroport;Débit;3 000 FCFA
+OMAWA0048;14/06/2026 17:36;transfert_recu;Reçu de Ndèye F. tissus;Crédit;29 000 FCFA
+OMAWA0049;20/06/2026 16:19;transfert_envoye;Envoi à Khady T.;Débit;7 500 FCFA
+OMAWA0050;20/06/2026 17:05;paiement_marchand;Taxi Yoff Aéroport;Débit;1 500 FCFA
+OMAWA0051;21/06/2026 20:59;achat_credit;Pass internet mensuel;Débit;5 000 FCFA

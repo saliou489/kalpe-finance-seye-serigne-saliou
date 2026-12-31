@@ -1,4 +1,4 @@
-"""Transactions, prévisions et imports de l'utilisateur connecté ; transactions et prévisions existent aussi en JSON.
+"""Pages de l'utilisateur connecté. Tableau de bord, transactions et prévisions existent aussi en JSON.
 
 Aucune vue n'appelle les objets Transaction, Import ou Correction autrement que par .pour(request.user).
 """
@@ -18,6 +18,7 @@ from depenses.importation import importer_releve
 from depenses.models import Categorie, Correction, Import, Transaction
 from depenses.previsions import LIMITES, prevoir_budget_de
 from depenses.releves import FichierRefuse
+from depenses.tableau import PeriodeFausse, construire_tableau, lire_dates
 from ml import config
 
 
@@ -47,12 +48,68 @@ def en_json(t):
     }
 
 
+# --- Tableau de bord (EF8)
+
+
+@require_safe
+def tableau_de_bord(request):
+    erreur = ""
+    try:
+        tableau = construire_tableau(request.user, request.GET)
+    except PeriodeFausse as e:
+        erreur, tableau = str(e), construire_tableau(request.user, {})  # le mois de référence, avec le message
+    alertes = tableau.get("alertes", [])  # déjà triées, la plus grave d'abord
+    contexte = {
+        "t": tableau,
+        "erreur": erreur,
+        "choix": "mois" if erreur else request.GET.get("periode", "mois"),
+        "periodes": [("mois", "Dernier mois"), ("3mois", "3 mois"), ("6mois", "6 mois")],
+        "alertes_visibles": alertes[:config.ALERTES_VISIBLES],
+        "alertes_repliees": alertes[config.ALERTES_VISIBLES:],
+        "score_minimum": round(config.SCORE_A_VERIFIER * 100),
+    }
+    return render(request, "depenses/tableau.html", contexte)
+
+
+@require_safe
+def api_tableau_de_bord(request):
+    try:
+        return JsonResponse(construire_tableau(request.user, request.GET))
+    except PeriodeFausse as erreur:
+        return JsonResponse({"erreur": str(erreur)}, status=400)
+
+
+# --- Transactions
+
+
+def filtrer(request, lignes):
+    """Filtres des liens du tableau de bord : catégorie et dates. Rend aussi leur nom, à écrire sur la page."""
+    noms = []
+    code = request.GET.get("categorie")
+    if code == "aucune":
+        lignes, noms = lignes.filter(categorie=None), ["Non classée"]
+    elif code:
+        categorie = Categorie.objects.in_bulk().get(code)
+        if categorie is None:
+            messages.error(request, "Catégorie inconnue : ce filtre est ignoré.")
+        else:
+            lignes, noms = lignes.filter(categorie=categorie), [categorie.libelle]
+    if "du" in request.GET or "au" in request.GET:
+        try:
+            periode = lire_dates(request.GET)
+            lignes, noms = lignes.entre(periode.debut, periode.fin), [*noms, str(periode)]
+        except PeriodeFausse as erreur:
+            messages.error(request, f"{erreur} Le filtre de dates est ignoré.")
+    return lignes, " · ".join(noms)
+
+
 @require_safe
 def liste(request):
-    toutes = mes_transactions(request)
+    toutes, nom_filtre = filtrer(request, mes_transactions(request))
     a_verifier = toutes.a_verifier()
     filtre = request.GET.get("a_verifier") == "1"
     contexte = {
+        "nom_filtre": nom_filtre,
         "page": page_demandee(request, a_verifier if filtre else toutes),
         "filtre": filtre,
         "nb_toutes": toutes.count(),

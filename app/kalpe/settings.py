@@ -80,7 +80,7 @@ AUTH_PASSWORD_VALIDATORS = [
     )
 ]
 LOGIN_URL = "connexion"
-LOGIN_REDIRECT_URL = "transactions"
+LOGIN_REDIRECT_URL = "accueil"
 LOGOUT_REDIRECT_URL = "connexion"
 
 # Langue et heure

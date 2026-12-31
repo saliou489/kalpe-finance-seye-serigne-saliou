@@ -65,3 +65,7 @@ SEUIL_ALERTE = 80  # en % du plafond : « presque atteint » à partir de là
 MARGE_PLAFOND = 10  # en % ajoutés à la prévision pour proposer un plafond
 ARRONDI_PLAFOND = 500  # en FCFA, vers le haut
 ALERTES_VISIBLES = 3  # les plus graves ; les suivantes sont repliées, pas supprimées
+
+# Tableau de bord (D-29)
+MOIS_EVOLUTION_MIN = 6  # un seul mois ne montrerait aucune évolution
+MOIS_EVOLUTION_MAX = 24  # au-delà, la page deviendrait illisible

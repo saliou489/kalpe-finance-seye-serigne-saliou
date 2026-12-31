@@ -7,10 +7,11 @@ import pandas as pd
 import pytest
 from django.contrib.auth import get_user_model
 
-from depenses import corrections
+from depenses import corrections, plafonds
 from depenses.classement import charger_modele
 from depenses.importation import importer_releve
 from depenses.models import Categorie, Transaction
+from depenses.tableau import construire_tableau
 from ml import categorisation, config
 
 EXPORTS = config.DONNEES / "exports_bruts"
@@ -93,3 +94,32 @@ def test_parcours_de_demonstration_ef6():
         ("CB Macrhe Mermoz 4", "ALIM", "modele"), ("CB Marché Mermoz 4", "FAMILLE", "correction"),
         ("Achat Marche Mermoz 4", "FAMILLE", "correction"), ("Marché Mermoz 4", "FAMILLE", "correction")]
     assert {categorie for _, categorie, _ in mermoz(moussa)} == {"ALIM"}
+
+
+def alertes_de_juin(utilisateur, marge, monkeypatch):
+    """Alertes de juin 2026 si l'utilisateur accepte toutes les propositions, calculées avec cette marge."""
+    monkeypatch.setattr(config, "MARGE_PLAFOND", marge)
+    formulaire, _ = plafonds.formulaire_de(utilisateur)
+    plafonds.enregistrer(utilisateur, {ligne["code"]: ligne["propose"] for ligne in formulaire})
+    return construire_tableau(utilisateur, {})["alertes"]
+
+
+def test_alertes_avec_les_plafonds_proposes(monkeypatch):
+    """Mesure de D-30, sur les 10 utilisateurs de démonstration."""
+    importer_tout()
+    lignes = []
+    for utilisateur in get_user_model().objects.filter(username__startswith="U06").order_by("username"):
+        alertes = alertes_de_juin(utilisateur, 10, monkeypatch)
+        depasses = [a for a in alertes if a["etat"] == plafonds.DEPASSE]
+        lignes.append({
+            "utilisateur": utilisateur.username, "alertes": len(alertes), "dépassé": len(depasses),
+            "presque": len(alertes) - len(depasses), "risque": sum(a["risque"] for a in alertes),
+            "dont loyer": sum(a["code"] == "LOGEM" for a in alertes),
+            "dépassé de plus de 5 000": sum(a["depassement"] > 5000 for a in depasses),
+            "marge 50 %": len(alertes_de_juin(utilisateur, 50, monkeypatch)),
+        })
+    bilan = pd.DataFrame(lignes).set_index("utilisateur")
+    bilan.loc["Total"] = bilan.sum()
+    print("\n" + bilan.to_string())
+    assert len(lignes) == 10
+    assert bilan["risque"].sum() == 0  # un plafond proposé est toujours au-dessus de la prévision

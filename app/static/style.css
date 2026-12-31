@@ -7,6 +7,11 @@
   --accent: #0b6b5d;
   --erreur: #a3261d;
   --attention: #7a4d00;
+  /* Jauges : la piste est une teinte claire de la couleur qui la remplit */
+  --accent-pale: #dcebe8;
+  --attention-vif: #b87400;
+  --attention-pale: #f6e8cf;
+  --erreur-pale: #f8e0dd;
 }
 
 * { box-sizing: border-box; }
@@ -19,7 +24,9 @@ h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 .5rem; overflow-wrap: any
 /* En-tête et menu */
 header { background: #fff; border-bottom: 1px solid var(--trait); margin-bottom: 2rem; }
 header .cadre { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem 1rem; padding-block: .75rem; }
-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+header nav, .compte { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; }
+/* Connecté : le menu a sa propre ligne, sous la marque et le compte */
+.compte ~ nav { flex-basis: 100%; }
 .marque { font-weight: 700; font-size: 1.125rem; text-decoration: none; }
 
 /* Blocs */
@@ -32,6 +39,7 @@ form > div { margin-bottom: 1rem; }
 label { display: block; font-weight: 600; }
 input { width: 100%; padding: .5rem; border: 1px solid #8a9896; border-radius: 6px; font: inherit; }
 button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: .6rem 1rem; font: inherit; cursor: pointer; }
+.bouton { display: inline-block; background: var(--accent); color: #fff; border-radius: 6px; padding: .6rem 1rem; text-decoration: none; }
 button.lien { background: none; color: var(--accent); padding: 0; text-decoration: underline; }
 :focus-visible { outline: 3px solid #7fbfb3; outline-offset: 2px; }
 .errorlist { color: var(--erreur); margin: .25rem 0; padding-left: 1.1rem; }
@@ -77,3 +85,49 @@ button.secondaire { background: #fff; color: var(--accent); box-shadow: inset 0 
 .plafonds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem 2rem; }
 .plafonds .helptext { margin: .25rem 0 0; }
 [aria-invalid="true"] { border-color: var(--erreur); box-shadow: 0 0 0 1px var(--erreur); }
+
+/* Tableau de bord */
+.liste { list-style: none; margin: 0; padding: 0; }
+.periode { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin: 1rem 0 1.5rem; }
+.periode .filtres { margin: 0; }
+.periode form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.periode form label { font-weight: 400; }
+.periode form input { width: auto; padding: .3rem .5rem; }
+.periode form button { padding: .35rem .75rem; }
+.alertes li { border-left: 4px solid var(--accent); padding: .5rem .85rem; margin-top: .5rem; border-radius: 4px; background: var(--accent-pale); }
+.alertes > .depasse { border-color: var(--erreur); background: var(--erreur-pale); }
+.alertes > .presque, .alertes > .risque { border-color: var(--attention-vif); background: var(--attention-pale); }
+.autres { margin-top: .75rem; }
+.autres summary { color: var(--accent); cursor: pointer; width: fit-content; }
+.etat { font-weight: 700; white-space: nowrap; }
+.etat.depasse { color: var(--erreur); }
+.etat.presque, .etat.risque { color: var(--attention); }
+.chiffres { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 1.5rem; }
+.chiffres p { margin: 0; }
+.chiffres .valeur { font-size: 1.25rem; font-weight: 700; }
+.chiffres .principal .valeur { font-size: 2.25rem; line-height: 1.2; }
+.colonnes { display: grid; grid-template-columns: 3fr 2fr; gap: 1.5rem; align-items: start; }
+.colonnes > div { display: grid; gap: 1.5rem; }
+.colonnes > *, .colonnes > div > * { min-width: 0; }
+.rang { padding: .75rem 0; border-top: 1px solid var(--trait); }
+.rang > p { margin: 0; }
+.rang .tete { display: flex; justify-content: space-between; gap: 1rem; }
+.rang .part { display: inline-block; min-width: 3.5rem; font-weight: 400; }
+.jauge { height: 10px; margin: .35rem 0; border-radius: 0 4px 4px 0; background: var(--accent-pale); overflow: hidden; }
+.jauge span { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--accent); }
+.jauge.presque { background: var(--attention-pale); }
+.jauge.presque span { background: var(--attention-vif); }
+.jauge.depasse { background: var(--erreur-pale); }
+.jauge.depasse span { background: var(--erreur); }
+/* Une ligne par mois : lisible à 6 mois comme à 24, sur un téléphone aussi */
+.mois li { display: grid; grid-template-columns: 8rem 1fr 5rem; align-items: center; gap: .5rem; padding: .2rem 0; }
+.mois .barre { height: 16px; min-width: 1px; border-radius: 0 4px 4px 0; background: #a9b8b5; }
+.mois .choisi { font-weight: 700; }
+.mois .choisi .barre { background: var(--accent); }
+@media (max-width: 720px) {
+  .colonnes { grid-template-columns: 1fr; }
+  .chiffres { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .chiffres .principal { grid-column: 1 / -1; }
+  .carte { padding: 1rem; }
+  .tableau { padding: 0; }
+}

@@ -3,10 +3,11 @@
 {% block titre %}Transactions · Kalpé Finance{% endblock %}
 {% block contenu %}
 <h1>Mes transactions</h1>
+{% if nom_filtre %}<p>Filtre : <strong>{{ nom_filtre }}</strong>. <a href="{% url 'transactions' %}">Tout afficher</a></p>{% endif %}
 {% if nb_toutes %}
 <nav class="filtres" aria-label="Filtre">
-  <a href="{% url 'transactions' %}"{% if not filtre %} aria-current="true"{% endif %}>Toutes ({{ nb_toutes|intcomma }})</a>
-  <a href="{% url 'transactions' %}?a_verifier=1"{% if filtre %} aria-current="true"{% endif %}>À vérifier ({{ nb_a_verifier|intcomma }})</a>
+  <a href="{% querystring a_verifier=None page=None %}"{% if not filtre %} aria-current="true"{% endif %}>Toutes ({{ nb_toutes|intcomma }})</a>
+  <a href="{% querystring a_verifier=1 page=None %}"{% if filtre %} aria-current="true"{% endif %}>À vérifier ({{ nb_a_verifier|intcomma }})</a>
 </nav>
 {% if nb_a_verifier %}<p class="discret">« À vérifier » : le modèle hésite, regardez si la catégorie est la bonne, puis validez-la ou changez-la.</p>{% endif %}
 {% if page.paginator.count %}
@@ -32,6 +33,8 @@
 {% else %}
 <p class="carte">Aucune opération à vérifier.</p>
 {% endif %}
+{% elif nom_filtre %}
+<p class="carte">Aucune opération pour ce filtre.</p>
 {% else %}
 <p class="carte">Aucune transaction pour le moment. <a href="{% url 'importer' %}">Importer un relevé</a></p>
 {% endif %}

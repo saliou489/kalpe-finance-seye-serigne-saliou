@@ -79,6 +79,15 @@ Détail dans `docs/evaluation_prevision.md` et `notebooks/03_prevision.ipynb`. C
 - **Presque imprévisibles** : SANTE, EDUC et FRAIS (WAPE d'environ 1), absentes environ un mois sur deux ou plus. La somme des catégories est donc trop basse ; l'application prévoit le total à part et affiche l'écart en « Imprévus » (D-26).
 - **Limite** : avec 6 mois de relevés, comme les comptes de démonstration, le WAPE moyen monte à 0,546 ; avec 3 mois, à 0,593.
 
+## Tableau de bord et alertes
+
+La page d'accueil montre le dernier mois des relevés, et non celui du jour : total, écart avec la période d'avant, dépenses par catégorie face au plafond, évolution par mois. Sans relevés plus anciens, elle le dit au lieu d'afficher un pourcentage trompeur.
+
+- **Alertes** (D-27), une par catégorie : « dépassé », « presque atteint » dès 80 %, « risque le mois prochain » si la prévision passe le plafond. Une seule fonction les calcule, pour la page et l'API.
+- **Plafonds** (D-28) : proposés à partir de la prévision plus 10 %, enregistrés seulement par l'utilisateur.
+- **Durée** : 0,1 s environ avec 5 000 opérations, sur le PC de développement ; PostgreSQL fait les additions.
+- **Limite mesurée** : avec les plafonds proposés, les 10 utilisateurs de démonstration voient 67 alertes en juin 2026 (5 à 10 chacun), dont 50 dépassements. Une médiane est dépassée environ un mois sur deux. La page montre donc les 3 plus graves et replie les autres (D-30).
+
 ## Architecture et schéma
 
 L'application Django et PostgreSQL tournent dans deux conteneurs ; `docker compose up` crée les tables, les 15 catégories et deux comptes de démonstration. Le schéma est dans `docs/schema.md`.

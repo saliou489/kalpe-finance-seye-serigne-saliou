@@ -53,7 +53,7 @@ def prevoir_budget_de(utilisateur):
     if bornes["premiere"] is None:
         return {"mois_manquants": config.MOIS_MINIMUM}
 
-    # Importé ici : pandas est long à charger, et migrate ou creer_demo n'en ont pas besoin
+    # Importé ici : pandas est long à charger, et migrate n'en a pas besoin
     import pandas as pd
 
     from ml import prevision

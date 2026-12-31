@@ -1,12 +1,11 @@
-"""Adresses des transactions, des prévisions, des plafonds et des imports."""
+"""Adresses du tableau de bord, des transactions, des prévisions, des plafonds et des imports."""
 
 from django.urls import path
-from django.views.generic import RedirectView
 
 from depenses import views
 
 urlpatterns = [
-    path("", RedirectView.as_view(pattern_name="transactions"), name="accueil"),
+    path("", views.tableau_de_bord, name="accueil"),
     path("transactions/", views.liste, name="transactions"),
     path("transactions/<int:transaction_id>/", views.detail, name="transaction"),
     path("transactions/<int:transaction_id>/corriger/", views.corriger, name="corriger"),
@@ -20,5 +19,6 @@ urlpatterns = [
     path("imports/<int:import_id>/", views.detail_import, name="import"),
     path("api/transactions/", views.api_liste, name="api_transactions"),
     path("api/transactions/<int:transaction_id>/", views.api_detail, name="api_transaction"),
+    path("api/tableau-de-bord/", views.api_tableau_de_bord, name="api_tableau_de_bord"),
     path("api/previsions/", views.api_previsions, name="api_previsions"),
 ]

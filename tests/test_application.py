@@ -37,8 +37,8 @@ def refuse_par_la_base(nom_contrainte):
 
 def test_inscription_connecte_et_hache_le_mot_de_passe(client):
     reponse = client.post("/inscription/", {"username": "fatou", "password1": MOT_DE_PASSE, "password2": MOT_DE_PASSE})
-    assert reponse.url == "/transactions/"
-    assert client.get("/transactions/").status_code == 200
+    assert reponse.url == "/"  # le tableau de bord (D-29)
+    assert client.get("/").status_code == 200
     with connection.cursor() as curseur:  # lecture directe : ce qui est vraiment écrit en base
         curseur.execute("SELECT password FROM comptes_utilisateur WHERE username = %s", ["fatou"])
         en_base = curseur.fetchone()[0]
@@ -55,7 +55,7 @@ def test_connexion_puis_deconnexion(client):
     get_user_model().objects.create_user("awa", password=MOT_DE_PASSE)
     refus = client.post("/connexion/", {"username": "awa", "password": "faux"})
     assert refus.status_code == 200 and "Saisissez un" in refus.content.decode()
-    assert client.post("/connexion/", {"username": "awa", "password": MOT_DE_PASSE}).url == "/transactions/"
+    assert client.post("/connexion/", {"username": "awa", "password": MOT_DE_PASSE}).url == "/"
     assert client.get("/transactions/").status_code == 200
     assert client.get("/deconnexion/").status_code == 405  # un simple lien ne doit pas déconnecter
     client.post("/deconnexion/")
@@ -68,7 +68,7 @@ def test_page_privee_redirige_le_visiteur(client, adresse):
     assert reponse.status_code == 302 and reponse.url == f"/connexion/?next={adresse}"
 
 
-@pytest.mark.parametrize("adresse", ["/api/transactions/", "/api/transactions/1/"])
+@pytest.mark.parametrize("adresse", ["/api/tableau-de-bord/", "/api/transactions/", "/api/transactions/1/"])
 def test_api_repond_401_au_visiteur(client, adresse):
     reponse = client.get(adresse)
     assert reponse.status_code == 401 and "erreur" in reponse.json()
@@ -191,8 +191,28 @@ def test_demarrage_lance_deux_fois_sans_doublon(monkeypatch):
     for _ in range(2):
         call_command("migrate", verbosity=0)
         call_command("creer_demo", verbosity=0)
-        bilans.append([m.objects.count() for m in (get_user_model(), Categorie, Transaction)])
-    assert bilans[0] == bilans[1] == [2, 15, 11]
+        bilans.append([m.objects.count() for m in (get_user_model(), Categorie, Transaction, Plafond)])
+    assert bilans[0] == bilans[1] == [2, 15, 165, 6]  # 160 opérations pour awa, 5 pour moussa
+
+
+def test_demonstration_montre_chaque_alerte_et_la_correction_apprise(client, monkeypatch):
+    monkeypatch.setenv("MOT_DE_PASSE_DEMO", MOT_DE_PASSE)
+    call_command("creer_demo", verbosity=0)
+    client.login(username="awa", password=MOT_DE_PASSE)
+    t = client.get("/api/tableau-de-bord/").json()
+    assert (t["mois_de_reference"], [a["etat"] for a in t["alertes"]]) == ("2026-06-01", ["depasse", "presque", "risque"])
+
+    operations = Transaction.objects.filter(utilisateur__username="awa")
+    # Classées par la voie normale : aucune catégorie posée à la main
+    assert set(operations.values_list("origine_categorie", flat=True)) == {"modele"}
+    assert set(operations.values_list("source", flat=True)) == {"Wave", "Orange Money", "Banque"}
+    par_mois = [operations.filter(date_heure__month=m).count() for m in range(1, 7)]
+    assert sum(par_mois) == 160 and all(20 <= n <= 30 for n in par_mois)
+
+    # Parcours du README : l'achat de mars corrigé, celui de mai est proposé
+    mars, mai = operations.filter(libelle="Boutique Mode Sandaga").order_by("date_heure")
+    page = client.post(f"/transactions/{mars.id}/corriger/", {"categorie": "HABILL"}, follow=True).content.decode()
+    assert f'value="{mai.id}"' in page and "Mettre en Habillement et beauté" in page
 
 
 def test_pas_de_compte_de_demonstration_sans_mot_de_passe(monkeypatch):

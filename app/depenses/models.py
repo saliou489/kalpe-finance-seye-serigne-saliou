@@ -1,10 +1,12 @@
 """Tables de l'application. Les règles importantes sont posées dans la base, pas seulement dans le code."""
 
 import math
+from datetime import datetime, time, timedelta
 
 from django.conf import settings
 from django.db import models
 from django.db.models import CheckConstraint, Index, Q, UniqueConstraint
+from django.utils import timezone
 
 from ml import config
 
@@ -23,6 +25,11 @@ class DonneesTransaction(DonneesUtilisateur):
     def depenses(self):
         """Seule définition d'une dépense : de l'argent sorti, hors épargne et retraits. Sans catégorie, on ne sait pas."""
         return self.filter(sens="debit", categorie__type=Categorie.Type.DEPENSE)
+
+    def entre(self, debut, fin):
+        """Du jour `debut` au jour `fin`, tous deux compris."""
+        minuit, lendemain = [timezone.make_aware(datetime.combine(jour, time.min)) for jour in (debut, fin + timedelta(days=1))]
+        return self.filter(date_heure__gte=minuit, date_heure__lt=lendemain)
 
 
 # Valeurs identiques à celles des fichiers fournis

@@ -23,8 +23,22 @@ L'application est prête quand le terminal affiche `Listening at`. Ouvrir http:/
 
 | Utilisateur | Mot de passe | Contenu |
 |---|---|---|
-| `awa` | `Kalpe-Demo-2026` | 6 transactions fictives |
-| `moussa` | `Kalpe-Demo-2026` | 5 transactions fictives |
+| `awa` | `Kalpe-Demo-2026` | 160 opérations inventées, de janvier à juin 2026, et 6 plafonds |
+| `moussa` | `Kalpe-Demo-2026` | 5 opérations inventées |
+
+Les relevés d'`awa` (`app/depenses/demo/`) passent par l'import normal : le modèle les classe, avec ses erreurs. Une base déjà créée n'est pas modifiée : pour avoir ces données, repartir à neuf avec `docker compose down -v` (toute la base est effacée), puis `docker compose up --build`.
+
+### Commencer par le tableau de bord
+
+Se connecter en `awa`. La page d'accueil montre juin 2026, le dernier mois de ses relevés :
+
+1. Trois alertes, une de chaque sorte : « Dépassé » (Restauration), « Presque atteint » (Alimentation), « Risque le mois prochain » (Eau et électricité, d'après la prévision de juillet). Au-delà de trois, les moins graves sont repliées.
+2. Choisir « 3 mois » ou des dates : la période reste dans l'adresse. Un plafond étant mensuel, les alertes portent sur le dernier mois de la période.
+3. Cliquer sur une catégorie : ses opérations de la période.
+4. « Mes plafonds » : un montant est proposé par catégorie ; rien n'est enregistré sans validation.
+5. Dans « Transactions », le modèle a mis « Boutique Mode Sandaga » en Alimentation. La mettre en « Habillement et beauté » : l'application propose de changer aussi l'autre achat, et le tableau de bord suit aussitôt.
+
+La même chose en JSON : http://localhost:8000/api/tableau-de-bord/ (mêmes filtres : `?periode=3mois`, ou `?periode=dates&du=2026-04-01&au=2026-05-15`).
 
 Pour voir le cloisonnement : ouvrir une transaction de `awa`, copier son adresse, se connecter en `moussa` et la coller. La réponse est « Page introuvable » (404).
 
@@ -48,7 +62,7 @@ Corriger une opération apprend à l'application ce commerce, pour cet utilisate
 
 ### Voir la prévision
 
-Menu « Prévision » : budget du mois qui suit la dernière opération, par catégorie et au total, avec ses limites. Il faut au moins 3 mois d'historique : `awa` et `moussa` n'en ont qu'un, la page dit combien il en manque. Avec les relevés fournis, importer les 4 fichiers `U0601_*.csv` : la page prévoit juillet 2026. La même chose en JSON : http://localhost:8000/api/previsions/.
+Menu « Prévision » : budget du mois qui suit la dernière opération, par catégorie et au total, avec ses limites. Il faut au moins 3 mois d'historique : `awa` en a 6 ; `moussa` n'en a qu'un, la page dit combien il en manque. Avec les relevés fournis, importer les 4 fichiers `U0601_*.csv` : la page prévoit juillet 2026. La même chose en JSON : http://localhost:8000/api/previsions/.
 
 ### Tests
 
@@ -111,4 +125,5 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/03_prevision.ipynb
 | Claude Code (Anthropic) | Écriture de la baseline, du modèle et de son évaluation, lecture et classement des erreurs, à partir de consignes ; méthode validée par l'étudiant (D-16, D-17) | `ml/regles.py`, `ml/categorisation.py`, `ml/evaluer.py`, `ml/entrainer.py`, `notebooks/02_categorisation.ipynb`, `tests/test_categorisation.py`, `docs/evaluation_categorisation.md` |
 | Claude Code (Anthropic) | Écriture de la correction apprise et du rejeu, à partir de consignes ; méthode validée par l'étudiant (D-20 à D-24) | `ml/preferences.py`, `ml/rejouer.py`, `app/depenses/corrections.py` et ses pages, `tests/test_preferences.py`, `tests/test_corrections.py` |
 | Claude Code (Anthropic) | Écriture de la prévision, de son évaluation et de sa page, à partir de consignes ; méthode validée par l'étudiant (D-12, D-25, D-26) | `ml/prevision.py`, `ml/prevoir.py`, `app/depenses/previsions.py` et sa page, `notebooks/03_prevision.ipynb`, `tests/test_prevision.py`, `tests/test_previsions_application.py`, `docs/evaluation_prevision.md` |
+| Claude Code (Anthropic) | Écriture des plafonds, des alertes, du tableau de bord et des relevés inventés d'`awa`, à partir de consignes ; règles validées par l'étudiant (D-27 à D-30) | `app/depenses/plafonds.py`, `app/depenses/tableau.py` et leurs pages, `app/depenses/demo/`, `tests/test_plafonds.py`, `tests/test_tableau.py` |
 | Claude Code (Anthropic) | Écriture de l'application, à partir de consignes | Docker, `app/` (comptes, schéma, transactions, import des relevés, classement des opérations), `tests/test_application.py`, `tests/test_classement.py`, `tests/test_releves.py`, `tests/test_import.py`, `tests/test_exports_bruts.py`, relevés inventés (`tests/donnees/`, `docs/fichiers_exemple/`), `docs/schema.md` |

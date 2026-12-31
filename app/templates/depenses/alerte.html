@@ -1,0 +1,7 @@
+{% load humanize %}{# Une alerte du tableau de bord #}
+<li class="{{ a.etat }}">
+  {% if a.etat == "depasse" %}<span class="etat depasse">Dépassé</span> · <strong>{{ a.libelle }}</strong> : {{ a.depense|intcomma }} FCFA dépensés pour un plafond de {{ a.plafond|intcomma }}, soit <strong>{{ a.depassement|intcomma }} de trop</strong>.
+  {% elif a.etat == "presque" %}<span class="etat presque">Presque atteint</span> · <strong>{{ a.libelle }}</strong> : {{ a.depense|intcomma }} FCFA dépensés, {{ a.pourcent }} % du plafond de {{ a.plafond|intcomma }}.
+  {% else %}<span class="etat risque">Risque le mois prochain</span> · <strong>{{ a.libelle }}</strong> :{% endif %}
+  {% if a.risque %}{% if a.etat != "risque" %}<span class="etat risque">Risque le mois prochain</span> :{% endif %} {{ a.prevu|intcomma }} FCFA prévus en {{ t.prevision.mois|date:"F Y" }}{% if a.etat == "risque" %} pour un plafond de {{ a.plafond|intcomma }}{% endif %}.{% endif %}
+</li>
