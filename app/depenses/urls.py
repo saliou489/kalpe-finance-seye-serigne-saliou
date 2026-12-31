@@ -7,11 +7,13 @@ from depenses import views
 urlpatterns = [
     path("", views.tableau_de_bord, name="accueil"),
     path("transactions/", views.liste, name="transactions"),
+    path("transactions/exporter/", views.exporter, name="exporter"),
     path("transactions/<int:transaction_id>/", views.detail, name="transaction"),
     path("transactions/<int:transaction_id>/corriger/", views.corriger, name="corriger"),
     path("corrections/", views.mes_corrections, name="corrections"),
     path("corrections/<int:correction_id>/", views.proposer, name="correction"),
     path("corrections/<int:correction_id>/oublier/", views.oublier, name="oublier"),
+    path("corrections/<int:correction_id>/annuler-oubli/", views.annuler_oubli, name="annuler_oubli"),
     path("previsions/", views.previsions, name="previsions"),
     path("plafonds/", views.mes_plafonds, name="plafonds"),
     path("imports/", views.liste_imports, name="imports"),

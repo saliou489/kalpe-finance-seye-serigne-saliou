@@ -14,13 +14,17 @@ NUMEROS_SANS_INTERET = re.compile(r"\d*\*[\d*]*|\d{3,}")
 FACON_DE_PAYER = re.compile(r"^(?:paiement marchand|paiement|achat|cb) ")
 
 
+def sans_casse_ni_accents(texte):
+    """« Éts THIAM » et « ets thiam » deviennent le même texte."""
+    texte = unicodedata.normalize("NFKD", texte.lower())
+    return "".join(c for c in texte if not unicodedata.combining(c))
+
+
 # Les mêmes libellés reviennent souvent ; la limite protège la mémoire du serveur, qui tourne longtemps
 @lru_cache(maxsize=config.LIBELLES_EN_CACHE)
 def normaliser_libelle(libelle):
     """Retire casse, accents, grands numéros et espaces en trop, pour comparer deux écritures."""
-    texte = unicodedata.normalize("NFKD", libelle.lower())
-    texte = "".join(c for c in texte if not unicodedata.combining(c))
-    return " ".join(NUMEROS_SANS_INTERET.sub(" ", texte).split())
+    return " ".join(NUMEROS_SANS_INTERET.sub(" ", sans_casse_ni_accents(libelle)).split())
 
 
 def normaliser_colonne(colonne):

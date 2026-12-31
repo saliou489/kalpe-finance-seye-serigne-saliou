@@ -1,6 +1,7 @@
 """Correction apprise dans l'application (EF6). La règle qui reconnaît un commerce est dans ml/preferences.py."""
 
 from django.db import transaction
+from django.db.models import Q
 
 from depenses.models import Correction, Transaction
 from ml.preferences import Memoire, lire_commerce
@@ -64,3 +65,22 @@ def oublier(correction):
     """La préférence ne s'applique plus aux opérations suivantes ; celles déjà classées ne changent pas."""
     correction.retenue = False
     correction.save(update_fields=["retenue"])
+
+
+@transaction.atomic
+def annuler_oubli(correction):
+    """Retient de nouveau une correction oubliée. Rend faux, sans rien changer, si elle ne doit plus s'appliquer."""
+    if correction.retenue:
+        return True  # « Annuler » touché deux fois
+    operation = correction.transaction
+    if lire_commerce(operation.libelle) is None:
+        return False  # jamais retenue : son libellé ne désigne personne
+    # Une correction plus récente du même commerce, même oubliée depuis, est le dernier choix de l'utilisateur
+    suivantes = Correction.objects.pour(correction.utilisateur_id).filter(
+        Q(date_correction__gt=correction.date_correction) | Q(date_correction=correction.date_correction, id__gt=correction.id))
+    if any(Memoire([(s.transaction.libelle, s, s.transaction.sens)]).chercher(operation.libelle, operation.sens)
+           for s in suivantes.select_related("transaction")):
+        return False
+    correction.retenue = True
+    correction.save(update_fields=["retenue"])
+    return True

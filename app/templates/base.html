@@ -49,7 +49,13 @@
   </header>
   <div class="voile"></div>
   <main>
-    {% for message in messages %}<p class="avis {{ message.level_tag }}" role="status">{% include "_genre.html" with genre=message.level_tag only %} {{ message }}</p>{% endfor %}
+    {% for message in messages %}{% if message.extra_tags %}
+    {# Correction oubliée : extra_tags porte son numéro #}
+    <div class="avis {{ message.level_tag }} annulable" role="status">
+      <p>{% include "_genre.html" with genre=message.level_tag only %} {{ message }}</p>
+      <form method="post" action="{% url 'annuler_oubli' message.extra_tags %}">{% csrf_token %}<button class="secondaire">Annuler</button></form>
+    </div>
+    {% else %}<p class="avis {{ message.level_tag }}" role="status">{% include "_genre.html" with genre=message.level_tag only %} {{ message }}</p>{% endif %}{% endfor %}
     {% block contenu %}{% endblock %}
   </main>
 </body>

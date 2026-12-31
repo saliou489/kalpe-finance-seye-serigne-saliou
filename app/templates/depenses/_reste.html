@@ -1,0 +1,2 @@
+{% load humanize %}{# Où en est un plafond. reste vient de plafonds.reste : négatif, le plafond est dépassé #}
+{% if reste < 0 %}<span class="etat depasse">Dépassé</span> de {{ reste|cut:"-"|intcomma }} F{% else %}Il vous reste {{ reste|intcomma }} F{% endif %}

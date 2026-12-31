@@ -17,8 +17,9 @@
 </div>
 {% if erreur %}<p class="avis error" role="alert">{% include "_genre.html" with genre="error" only %} {{ erreur }} Voici le dernier mois.</p>{% endif %}
 
+{# Au-delà de 7 colonnes, le graphique prend toute la largeur, et le total aussi : pas de trou à côté #}
 <div class="tableau">
-  <section class="carte deux">
+  <section class="carte {% if colonnes|length > 7 %}large{% else %}deux{% endif %}">
     <nav class="segments" aria-label="Période">
       {% for code, nom in periodes %}<a href="?periode={{ code }}"{% if choix == code %} aria-current="true"{% endif %}>{% if code == "mois" %}{{ t.mois_de_reference|date:"F"|capfirst }}{% else %}{{ nom }}{% endif %}</a>{% endfor %}
       {# Un lien et non un bouton : les dates s'ouvrent aussi sans JavaScript #}
@@ -48,14 +49,14 @@
     </div>
   </section>
 
-  <section class="carte trois{% if t.evolution|length > 7 %} large{% endif %}">
+  <section class="carte {% if colonnes|length > 7 %}large{% else %}trois{% endif %}">
     <h2>Dépenses mois par mois</h2>
-    <p class="discret">En milliers de FCFA (k), par mois entier. En gras et en couleur vive, la période choisie.</p>
-    <ul class="liste colonnes{% if t.evolution|length > 7 %} longue{% endif %}">
-      {% for m in t.evolution %}
-      <li{% if m.choisi %} class="choisi"{% endif %} title="{{ m.mois|date:'F Y'|capfirst }} : {{ m.montant|intcomma }} FCFA">
-        <span class="cache">{{ m.mois|date:"F Y"|capfirst }} : {{ m.montant|intcomma }} FCFA{% if m.choisi %}, période choisie{% endif %}</span>
-        <div aria-hidden="true">{% if m.montant < 1000 %}{{ m.montant }}{% else %}{% widthratio m.montant 1000 1 as milliers %}{{ milliers|intcomma }} k{% endif %}<i style="--h: {{ m.longueur }}"></i>{{ m.mois|date:"N"|capfirst }}<br><span class="discret">{{ m.mois|date:"Y" }}</span></div>
+    <p class="discret">En milliers de FCFA (k), par mois entier. En gras et en couleur vive, la période choisie{% with derniere=colonnes|last %}{% if derniere.prevu %} ; hachuré, le mois prévu{% endif %}{% endwith %}. Une fête est écrite sur le mois où l'on dépense pour elle.</p>
+    <ul class="liste colonnes{% if colonnes|length > 7 %} longue{% endif %}">
+      {% for m in colonnes %}
+      <li{% if m.prevu %} class="prevu"{% elif m.choisi %} class="choisi"{% endif %} title="{{ m.mois|date:'F Y'|capfirst }} : {{ m.montant|intcomma }} FCFA{% if m.prevu %} prévus{% endif %}">
+        <span class="cache">{{ m.mois|date:"F Y"|capfirst }} : {{ m.montant|intcomma }} FCFA{% if m.prevu %} prévus{% endif %}{% if m.fete %}, {{ m.fete }}{% endif %}{% if m.choisi %}, période choisie{% endif %}</span>
+        <div aria-hidden="true">{% if m.fete or m.prevu %}<em>{% if m.prevu %}Prévu{% else %}{{ m.fete }}{% endif %}</em>{% endif %}{% if m.montant < 1000 %}{{ m.montant }}{% else %}{{ m.milliers|intcomma }} k{% endif %}<i style="--h: {{ m.hauteur }}"></i>{{ m.mois|date:"N"|capfirst }}<br><span class="discret">{{ m.mois|date:"Y" }}</span></div>
       </li>
       {% endfor %}
     </ul>
@@ -86,7 +87,7 @@
   <section class="carte trois">
     <h2>Où part l'argent</h2>
     {% if t.categories %}
-    {% if t.nb_plafonds %}<p class="discret">La barre montre la part du plafond déjà dépensée en {{ mois_alertes }}.</p>{% endif %}
+    {% if t.nb_plafonds %}<p class="discret">Barres et « Il vous reste » : vos plafonds de {{ mois_alertes }}.</p>{% endif %}
     <ul class="liste">
       {% for c in categories_visibles %}{% include "depenses/_rang.html" %}{% endfor %}
     </ul>

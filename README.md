@@ -32,11 +32,13 @@ Les relevés d'`awa` (`app/depenses/demo/`) passent par l'import normal : le mod
 
 Se connecter en `awa`. La page d'accueil montre juin 2026, le dernier mois de ses relevés :
 
-1. Trois alertes, une de chaque sorte : « Dépassé » (Restauration), « Presque atteint » (Alimentation), « Risque le mois prochain » (Eau et électricité, d'après la prévision de juillet). Au-delà de trois, les moins graves sont repliées.
-2. Choisir « 3 mois » ou des dates : la période reste dans l'adresse. Un plafond étant mensuel, les alertes portent sur le dernier mois de la période.
-3. Cliquer sur une catégorie : ses opérations de la période.
-4. « Plafonds » : un montant est proposé par catégorie ; rien n'est enregistré sans validation.
-5. Dans « Transactions », le modèle a mis en Alimentation l'achat « Boutique Mode Sandaga » du 9 juin (10 000 F). Cliquer sur « Changer », choisir « Habillement et beauté », puis « Valider » : l'application propose de changer aussi les deux autres achats, de mars et de mai. Cliquer sur « Mettre en Habillement et beauté », puis revenir au « Tableau de bord » : l'Alimentation est passée de 89 % à 69 % de son plafond, et son alerte a disparu.
+1. Le graphique des mois : la Korité est écrite en mars, la Tabaski en mai, et juillet, hachuré, est la prévision.
+2. Trois alertes, une de chaque sorte : « Dépassé » (Restauration), « Presque atteint » (Alimentation), « Risque le mois prochain » (Eau et électricité, d'après la prévision de juillet). Au-delà de trois, les moins graves sont repliées.
+3. Choisir « 3 mois » ou des dates : la période reste dans l'adresse. Un plafond étant mensuel, les alertes portent sur le dernier mois de la période.
+4. Dans « Où part l'argent », chaque plafond dit « Il vous reste X F » ou « Dépassé de X F ». Cliquer sur une catégorie : ses opérations de la période.
+5. « Plafonds » : un montant est proposé par catégorie ; rien n'est enregistré sans validation.
+6. « Transactions » : chercher un commerce (« marche » trouve « Marché »), puis « Exporter en CSV » pour ouvrir la liste affichée dans Excel.
+7. Toujours dans « Transactions », le modèle a mis en Alimentation l'achat « Boutique Mode Sandaga » du 9 juin (10 000 F). Cliquer sur « Changer », choisir « Habillement et beauté », puis « Valider » : l'application propose de changer aussi les deux autres achats, de mars et de mai. Cliquer sur « Mettre en Habillement et beauté », puis revenir au « Tableau de bord » : l'Alimentation est passée de 89 % à 69 % de son plafond, et son alerte a disparu.
 
 Sur un écran étroit, le menu s'ouvre avec le bouton en haut à droite. La lune, à côté, passe en mode nuit ; le choix reste dans le navigateur.
 
@@ -60,7 +62,7 @@ Corriger une opération apprend à l'application ce commerce, pour cet utilisate
 1. Importer `U0601_wave_2026T1.csv`. Dans « Transactions », cliquer sur « Changer » à côté de « CB Marché Mermoz 4 », choisir « Famille et cérémonies », puis « Valider ».
 2. L'application propose aussi « CB Macrhe Mermoz 4 », déjà importée : accepter ou non.
 3. Importer `U0601_wave_mars_juin.csv` : « Achat Marche Mermoz 4 » et « Marché Mermoz 4 » arrivent en « Famille et cérémonies », classées par « Correction ».
-4. Les mêmes fichiers chez un autre utilisateur restent en « Alimentation ». « Corrections » permet d'oublier un choix.
+4. Les mêmes fichiers chez un autre utilisateur restent en « Alimentation ». « Corrections » permet d'oublier un choix, puis d'« Annuler » cet oubli.
 
 ### Voir la prévision
 
@@ -128,5 +130,5 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/03_prevision.ipynb
 | Claude Code (Anthropic) | Écriture de la correction apprise et du rejeu, à partir de consignes ; méthode validée par l'étudiant (D-20 à D-24) | `ml/preferences.py`, `ml/rejouer.py`, `app/depenses/corrections.py` et ses pages, `tests/test_preferences.py`, `tests/test_corrections.py` |
 | Claude Code (Anthropic) | Écriture de la prévision, de son évaluation et de sa page, à partir de consignes ; méthode validée par l'étudiant (D-12, D-25, D-26) | `ml/prevision.py`, `ml/prevoir.py`, `app/depenses/previsions.py` et sa page, `notebooks/03_prevision.ipynb`, `tests/test_prevision.py`, `tests/test_previsions_application.py`, `docs/evaluation_prevision.md` |
 | Claude Code (Anthropic) | Écriture des plafonds, des alertes, du tableau de bord et des relevés inventés d'`awa`, à partir de consignes ; règles validées par l'étudiant (D-27 à D-30) | `app/depenses/plafonds.py`, `app/depenses/tableau.py` et leurs pages, `app/depenses/demo/`, `tests/test_plafonds.py`, `tests/test_tableau.py` |
-| Claude Code (Anthropic) | Écriture du design (téléphone, tablette, ordinateur, mode nuit), à partir d'une maquette validée par l'étudiant (D-31) | `app/static/`, `app/templates/`, `tests/test_design.py` |
+| Claude Code (Anthropic) | Écriture du design (téléphone, tablette, ordinateur, mode nuit), à partir d'une maquette validée par l'étudiant, puis de la recherche, de l'export CSV, du graphique des mois et d'« Annuler » (D-31) | `app/static/`, `app/templates/`, `tests/test_design.py`, `tests/test_ajouts.py` |
 | Claude Code (Anthropic) | Écriture de l'application, à partir de consignes | Docker, `app/` (comptes, schéma, transactions, import des relevés, classement des opérations), `tests/test_application.py`, `tests/test_classement.py`, `tests/test_releves.py`, `tests/test_import.py`, `tests/test_exports_bruts.py`, relevés inventés (`tests/donnees/`, `docs/fichiers_exemple/`), `docs/schema.md` |

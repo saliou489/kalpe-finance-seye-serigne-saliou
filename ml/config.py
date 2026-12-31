@@ -31,6 +31,16 @@ MOT_RARE_MAX = 50
 # Exploration : graphiques et fêtes étudiées (noms du calendrier fourni)
 FIGURES = DOCS / "figures"
 FETES = ["Korité", "Tabaski", "Magal de Touba"]
+# Leurs dates, pour le graphique de l'application : data/ n'existe pas dans un clone. Un test les compare au calendrier fourni
+DATES_FETES = {
+    "2024-08-23": "Magal de Touba",
+    "2025-03-31": "Korité",
+    "2025-06-07": "Tabaski",
+    "2025-08-13": "Magal de Touba",
+    "2026-03-20": "Korité",
+    "2026-05-27": "Tabaski",
+    "2026-08-02": "Magal de Touba",
+}
 
 # Une fête qui tombe dans les 10 premiers jours se prépare surtout le mois d'avant
 FETE_DEBUT_DE_MOIS = 10
@@ -71,3 +81,6 @@ MOIS_EVOLUTION_MIN = 6  # un seul mois ne montrerait aucune évolution
 MOIS_EVOLUTION_MAX = 24  # au-delà, la page deviendrait illisible
 CATEGORIES_VISIBLES = 5  # les plus chères ; les suivantes sont repliées, pas supprimées
 DERNIERES_OPERATIONS = 5
+
+# Recherche dans les transactions (D-31)
+RECHERCHE_MAX = 100  # caractères : plus long que tout nom de commerce, assez court pour rester rapide

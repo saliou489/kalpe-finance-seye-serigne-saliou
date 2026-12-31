@@ -22,6 +22,7 @@
       <div>
       <label for="{{ l.code }}">{{ l.libelle }}</label>
       <input id="{{ l.code }}" name="{{ l.code }}" value="{{ l.saisie }}" inputmode="numeric" autocomplete="off" aria-describedby="aide-{{ l.code }}"{% if l.erreur %} aria-invalid="true"{% endif %}>
+      {% if l.reste is not None %}<p class="reste">{% include "depenses/_reste.html" with reste=l.reste only %} en {{ dernier_mois|date:"F Y" }}</p>{% endif %}
       <p class="helptext" id="aide-{{ l.code }}">{% if l.erreur %}<span class="erreur">{{ l.erreur }} : écrivez un nombre entier supérieur à 0, par exemple 50 000.</span><br>{% endif %}{% if l.propose %}Proposé : <strong>{{ l.propose|intcomma }}</strong> (prévu : {{ l.prevu|intcomma }}){% elif not b.mois_manquants %}Pas de proposition : dépense rare, prévue à 0{% endif %}</p>
       </div>
     </div>

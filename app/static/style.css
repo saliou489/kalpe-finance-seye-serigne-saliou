@@ -19,6 +19,7 @@
   --gros: #1d3bd1;
   --colonne: #c3ccf5;        /* graphique des mois */
   --colonne-choisie: #ffb800;
+  --fete: #14183a;
   --piste: #e3e7f5;
   --champ: #7d83a8;
   --erreur: #b3123f;
@@ -48,6 +49,7 @@
   --gros: #eef4f2;
   --colonne: #3d4f4b;
   --colonne-choisie: #5fe0b7;
+  --fete: #ffcf70;
   --piste: #2a3634;
   --champ: #6d807b;
   --erreur: #ff958b;
@@ -140,6 +142,10 @@ main > p { margin: 0; }
 .avis.success > svg, .avis.success > .genre { color: var(--succes); }
 .avis.error { background: var(--erreur-pale); }
 .avis.error > svg, .avis.error > .genre { color: var(--erreur); }
+.avis.success p > svg { position: absolute; left: .875rem; top: .8125rem; }
+.avis.success p > svg, .avis.success p > .genre { color: var(--succes); }
+.annulable { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.annulable p { flex: 1 1 260px; margin: 0; }
 
 /* --- Formulaires. 16 px au moins dans les champs : en dessous, l'iPhone zoome */
 form > div { margin-bottom: 1rem; }
@@ -164,6 +170,10 @@ input, select { width: 100%; min-height: 46px; padding: .5rem .875rem; border: 1
 .carte .segments { background: var(--fond); margin-bottom: 1rem; }
 .segments a { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 .625rem; border-radius: 10px; color: var(--encre); font-size: .9375rem; text-decoration: none; white-space: nowrap; }
 .segments [aria-current] { background: var(--ici); color: var(--sur-ici); font-weight: 700; }
+.recherche { display: flex; gap: .5rem; }
+.recherche input { flex: 1; background: var(--carte); }
+.outils { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; }
+.outils .segments { flex: 1 1 260px; }
 .pages { display: flex; justify-content: center; align-items: center; gap: 1rem; }
 
 /* --- Icône de catégorie : la couleur --c vient de _icone.html */
@@ -245,7 +255,7 @@ tfoot th, tfoot td { border-top: 2px solid var(--trait); border-bottom: 0; color
 .plafonds { display: grid; gap: 1.25rem 2rem; }
 .plafonds > div { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 .75rem; align-items: start; }
 .plafonds .icone { margin-top: 1.5rem; }
-.plafonds .helptext { margin: .25rem 0 0; }
+.plafonds .reste, .plafonds .helptext { margin: .25rem 0 0; }
 
 /* --- Tableau de bord */
 .tableau { display: grid; grid-template-columns: minmax(0, 1fr); gap: .875rem; }
@@ -262,12 +272,14 @@ tfoot th, tfoot td { border-top: 2px solid var(--trait); border-bottom: 0; color
 .colonnes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .375rem; align-items: end; }
 .colonnes li { text-align: center; font-size: .8125rem; line-height: 1.35; white-space: nowrap; }
 .colonnes i { display: block; height: calc(var(--h) * 1.2px); min-height: 2px; margin: 4px 0; border-radius: 8px 8px 0 0; background: var(--colonne); }
+.colonnes em { display: block; margin-inline: -.375rem; color: var(--fete); font-style: normal; font-weight: 700; letter-spacing: -.02em; }
+.colonnes .prevu i { border: 2px solid var(--accent); border-bottom: 0; background: repeating-linear-gradient(135deg, var(--accent) 0 3px, transparent 3px 8px); }
 .colonnes .choisi { font-weight: 700; }
 .colonnes .choisi i { background: var(--colonne-choisie); }
-/* Petit téléphone : « 1 481 k » doit tenir dans une colonne sur six */
-@media (max-width: 379px) {
-  .colonnes { gap: .25rem; }
-  .colonnes li { font-size: .75rem; letter-spacing: -.02em; }
+/* Téléphone : « 1 481 k » doit tenir dans une colonne sur sept */
+@media (max-width: 479px) {
+  .colonnes { gap: .125rem; }
+  .colonnes li { font-size: .75rem; letter-spacing: -.03em; }
 }
 /* Beaucoup de mois : ils passent à la ligne, à la même échelle, au lieu de devenir illisibles */
 .colonnes.longue { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 1rem; }
@@ -284,6 +296,7 @@ tfoot th, tfoot td { border-top: 2px solid var(--trait); border-bottom: 0; color
 .rang { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 .75rem; align-items: center; padding: .6875rem 0; border-top: 1px solid var(--trait); }
 .liste > .rang:first-child, .liste > .operation:first-child { border-top: 0; }
 .rang p { margin: 0; }
+.reste { font-size: .9375rem; }
 .rang .tete { display: flex; justify-content: space-between; gap: .75rem; }
 .rang .tete strong { flex: none; }
 .rang a { padding: 0; color: inherit; text-decoration: none; }
@@ -308,13 +321,23 @@ tfoot th, tfoot td { border-top: 2px solid var(--trait); border-bottom: 0; color
   .alertes { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
   .colonnes { gap: .5rem; }
   .plafonds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .segments.filtre { width: fit-content; }
+  .outils .segments { flex: none; }
+  .recherche { max-width: 560px; }
   .segments.filtre a { padding: 0 1.125rem; }
-  .colonnes.longue { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   dl { grid-template-columns: max-content minmax(0, 1fr); column-gap: 2rem; }
   dt, dd { padding: .625rem 0; border-top: 1px solid var(--trait); }
   dt { align-content: center; }
   .barres { max-width: 420px; }
+}
+
+/* Petite tablette : le total et le graphique gardent toute la largeur, une demi-page ne suffit pas à 7 colonnes */
+@media (min-width: 640px) and (max-width: 799px) {
+  .tableau > :nth-child(-n+2) { grid-column: 1 / -1; }
+}
+
+/* Un an de dépenses et le mois prévu tiennent sur une ligne de 13 colonnes */
+@media (min-width: 760px) {
+  .colonnes.longue { grid-template-columns: repeat(13, minmax(0, 1fr)); column-gap: .25rem; }
 }
 
 /* --- Ordinateur : menu sur une ligne, grille complète */

@@ -27,13 +27,18 @@ def proposer(prevu):
     return -(-prevu * (100 + config.MARGE_PLAFOND) // (100 * config.ARRONDI_PLAFOND)) * config.ARRONDI_PLAFOND
 
 
+def reste(plafond, depense):
+    """Ce qu'il reste du plafond, ou un nombre négatif s'il est dépassé. Seul endroit où cela se calcule."""
+    return plafond - depense
+
+
 def formulaire_de(utilisateur):
     """Une ligne par catégorie de dépense : le plafond enregistré, la prévision et le montant proposé."""
     budget = prevoir_budget_de(utilisateur)
     prevus = {c["code"]: c["prevu"] for c in budget.get("categories", [])}  # vide si l'historique est trop court
     enregistres = plafonds_de(utilisateur)
     lignes = [{"code": c.code, "libelle": c.libelle, "saisie": intcomma(enregistres.get(c.code, "")), "erreur": "",
-               "prevu": prevus.get(c.code), "propose": proposer(prevus.get(c.code))}
+               "plafond": enregistres.get(c.code), "prevu": prevus.get(c.code), "propose": proposer(prevus.get(c.code))}
               for c in Categorie.objects.filter(type=Categorie.Type.DEPENSE).order_by("libelle")]
     return lignes, budget
 
@@ -90,7 +95,7 @@ def calculer_alertes(libelles, plafonds, depenses, prevus, mois_de_reference):
             "etat": etat,
             "plafond": plafond,
             "depense": depense,
-            "depassement": max(depense - plafond, 0),
+            "depassement": max(-reste(plafond, depense), 0),
             "pourcent": depense * 100 // plafond,  # vers le bas : 99,9 % ne s'affiche pas 100 %
             "risque": risque,
             "prevu": prevu if risque else None,

@@ -7,11 +7,22 @@
   {% if nom_filtre %}<p>Filtre : <strong>{{ nom_filtre }}</strong>. <a href="{% url 'transactions' %}">Tout afficher</a></p>{% endif %}
   {% if nb_toutes %}<p class="discret">Montants en FCFA.{% if nb_a_verifier %} « À vérifier » : le modèle hésite, regardez si la catégorie est la bonne, puis confirmez-la ou changez-la.{% endif %}</p>{% endif %}
 </div>
+{% if nb_toutes or nom_filtre %}
+<form method="get" class="recherche" role="search">
+  {% for nom, valeur in autres_filtres %}<input type="hidden" name="{{ nom }}" value="{{ valeur }}">{% endfor %}
+  <input type="search" name="q" value="{{ recherche }}" maxlength="{{ recherche_max }}" placeholder="Chercher un commerce" aria-label="Chercher un commerce">
+  <button class="secondaire">Chercher</button>
+</form>
+{% endif %}
 {% if nb_toutes %}
+<div class="outils">
 <nav class="segments filtre" aria-label="Filtre">
   <a href="{% querystring a_verifier=None page=None %}"{% if not filtre %} aria-current="true"{% endif %}>Toutes ({{ nb_toutes|intcomma }})</a>
   <a href="{% querystring a_verifier=1 page=None %}"{% if filtre %} aria-current="true"{% endif %}>À vérifier ({{ nb_a_verifier|intcomma }})</a>
 </nav>
+{# querystring recopie la recherche et les filtres : le fichier contient ce que montre la liste, toutes pages comprises #}
+{% if page.paginator.count %}<a class="bouton secondaire" href="{% url 'exporter' %}{% querystring page=None %}">Exporter en CSV</a>{% endif %}
+</div>
 {% if page.paginator.count %}
 <section class="carte">
   {% regroup page by date_heure|date:"j F Y" as jours %}
@@ -27,7 +38,7 @@
 <p class="carte">Aucune opération à vérifier.</p>
 {% endif %}
 {% elif nom_filtre %}
-<p class="carte">Aucune opération pour ce filtre.</p>
+<p class="carte">{% if recherche %}Aucune opération trouvée pour « {{ recherche }} »{% if autres_filtres %} avec les filtres en cours{% endif %}.{% else %}Aucune opération pour ce filtre.{% endif %}</p>
 {% else %}
 <p class="carte">Aucune transaction pour le moment. <a href="{% url 'importer' %}">Importer un relevé</a></p>
 {% endif %}

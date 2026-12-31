@@ -86,6 +86,8 @@ La page d'accueil montre le dernier mois des relevés, et non celui du jour : to
 
 - **Alertes** (D-27), une par catégorie : « dépassé », « presque atteint » dès 80 %, « risque le mois prochain » si la prévision passe le plafond. Une seule fonction les calcule, pour la page et l'API.
 - **Plafonds** (D-28) : proposés à partir de la prévision plus 10 %, enregistrés seulement par l'utilisateur.
+- **« Il vous reste X F »**, ou « Dépassé de X F » : la même soustraction sert aux alertes, au tableau de bord et à la page des plafonds.
+- **Graphique des mois** : la Korité, la Tabaski et le Magal sont écrits sur le mois où l'on dépense pour eux, avec la règle du constat 2. Le mois prévu est hachuré. Il ne porte pas de fête, car la prévision n'en ajoute pas (D-12).
 - **Durée** : 0,1 s environ avec 5 000 opérations, sur le PC de développement ; PostgreSQL fait les additions.
 - **Limite mesurée** : avec les plafonds proposés, les 10 utilisateurs de démonstration voient 67 alertes en juin 2026 (5 à 10 chacun), dont 50 dépassements. Une médiane est dépassée environ un mois sur deux. La page montre donc les 3 plus graves et replie les autres (D-30).
 
@@ -98,6 +100,8 @@ L'application Django et PostgreSQL tournent dans deux conteneurs ; `docker compo
 - **Privé par défaut** : toute nouvelle page exige la connexion, sauf mention contraire.
 - Limite : le cloisonnement est assuré par l'application, pas par PostgreSQL ; un test le vérifie en page et en JSON.
 - **Interface** (D-31) : une colonne sur téléphone, deux sur tablette, la grille complète sur ordinateur, avec un mode nuit. Une seule feuille de style et un petit script, sans rien charger d'Internet ; sans JavaScript, tout fonctionne sauf le mode nuit. Une alerte ou une erreur porte toujours un mot, jamais une couleur seule.
+- **Transactions** (D-31) : recherche d'un commerce sans tenir compte des majuscules ni des accents, ajoutée aux filtres, et export CSV de la liste affichée. Un libellé qui commence par `=`, `+`, `-` ou `@` est neutralisé, sinon un tableur l'exécuterait comme une formule.
+- **« Annuler »** après « Oublier » une correction : refusé si l'utilisateur a corrigé le même commerce depuis, car son dernier choix l'emporte.
 
 ## Import des relevés
 

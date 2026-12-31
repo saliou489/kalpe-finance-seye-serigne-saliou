@@ -142,6 +142,38 @@ def evolution(utilisateur, periode, dernier_mois, premier_jour):
              "choisi": periode.debut <= mois_entiers(m, 1).fin and m <= periode.fin} for m in mois]
 
 
+def fetes_par_mois():
+    """{premier jour du mois: fête}, au mois où l'on dépense pour elle. Même règle que le constat 2."""
+    # Importés ici : pandas est long à charger, et migrate n'en a pas besoin
+    import pandas as pd
+
+    from ml.exploration import mois_de_preparation
+
+    return {mois_de_preparation(pd.Timestamp(jour)).start_time.date(): fete.split()[0]  # « Magal » tient dans une colonne
+            for jour, fete in config.DATES_FETES.items()}
+
+
+def colonnes_du_graphique(evolution, prevision):
+    """Colonnes de la page : les mois dépensés, avec leur fête, puis le mois prévu s'il les suit. L'API ne change pas."""
+    fetes = fetes_par_mois()
+    colonnes = [m | {"fete": fetes.get(m["mois"], ""), "prevu": False} for m in evolution]
+    if prevision and prevision["mois"] == ajouter_mois(evolution[-1]["mois"], 1):
+        # Pas de fête sur le mois prévu : la prévision ne l'ajoute pas (D-12), l'écrire ferait croire le contraire
+        colonnes.append({"mois": prevision["mois"], "montant": prevision["total"], "choisi": False, "fete": "", "prevu": True})
+    plus_haut = max(c["montant"] for c in colonnes) or 1  # le mois prévu peut être le plus cher
+    # + 500 : la moitié s'arrondit toujours vers le haut ; round() la donnerait au chiffre pair
+    return [c | {"hauteur": 100 * c["montant"] // plus_haut, "milliers": (c["montant"] + 500) // 1000} for c in colonnes]
+
+
+def depenses_du_dernier_mois(utilisateur):
+    """(mois de référence, dépense de chaque catégorie), pour situer les plafonds. (None, {}) pour un compte vide."""
+    dernier_jour = historique(utilisateur)[1]
+    if dernier_jour is None:
+        return None, {}
+    reference = dernier_jour.replace(day=1)
+    return reference, depenses_par_categorie(utilisateur, mois_entiers(reference, 1))
+
+
 def construire_tableau(utilisateur, parametres):
     """Tout le contenu de la page. Lève PeriodeFausse si le filtre de l'adresse est faux."""
     premier_jour, dernier_jour = historique(utilisateur)
