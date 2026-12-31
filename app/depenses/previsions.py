@@ -36,7 +36,7 @@ def depenses_mensuelles(utilisateur, categories, mois):
 
     from ml import prevision
 
-    sommes = (Transaction.objects.pour(utilisateur).filter(sens="debit", categorie__in=categories)
+    sommes = (Transaction.objects.pour(utilisateur).depenses()
               .annotate(debut=TruncMonth("date_heure")).values_list("categorie_id", "debut")
               .annotate(montant=Sum("montant_fcfa")))
     lignes = [(code, pd.Period(debut.date(), "M"), montant) for code, debut, montant in sommes]

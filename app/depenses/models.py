@@ -20,6 +20,10 @@ class DonneesTransaction(DonneesUtilisateur):
         """Même règle que Transaction.a_verifier, en SQL. Une opération sans score n'est jamais retenue."""
         return self.filter(score_confiance__lt=config.SCORE_A_VERIFIER)
 
+    def depenses(self):
+        """Seule définition d'une dépense : de l'argent sorti, hors épargne et retraits. Sans catégorie, on ne sait pas."""
+        return self.filter(sens="debit", categorie__type=Categorie.Type.DEPENSE)
+
 
 # Valeurs identiques à celles des fichiers fournis
 class Source(models.TextChoices):

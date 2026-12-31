@@ -62,7 +62,7 @@ def test_connexion_puis_deconnexion(client):
     assert client.get("/transactions/").status_code == 302
 
 
-@pytest.mark.parametrize("adresse", ["/", "/transactions/", "/transactions/1/"])
+@pytest.mark.parametrize("adresse", ["/", "/plafonds/", "/transactions/", "/transactions/1/"])
 def test_page_privee_redirige_le_visiteur(client, adresse):
     reponse = client.get(adresse)
     assert reponse.status_code == 302 and reponse.url == f"/connexion/?next={adresse}"

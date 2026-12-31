@@ -71,3 +71,9 @@ h2 { font-size: 1.125rem; margin: 0 0 .25rem; }
 .espace { margin-bottom: 1.5rem; }
 .erreur { color: var(--erreur); }
 code { font-family: ui-monospace, Consolas, monospace; font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+button.secondaire { background: #fff; color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* Plafonds : deux colonnes, une seule sur un téléphone */
+.plafonds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem 2rem; }
+.plafonds .helptext { margin: .25rem 0 0; }
+[aria-invalid="true"] { border-color: var(--erreur); box-shadow: 0 0 0 1px var(--erreur); }

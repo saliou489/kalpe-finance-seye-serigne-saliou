@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block titre %}Mes plafonds · Kalpé Finance{% endblock %}
+{% block contenu %}
+<h1>Mes plafonds</h1>
+<p>Le montant à ne pas dépasser <strong>chaque mois</strong>, en FCFA. Laissez vide pour ne pas fixer de plafond. Le <a href="{% url 'accueil' %}">tableau de bord</a> vous prévient quand un plafond est dépassé ou va l'être.</p>
+{% if b.mois_manquants %}
+<p class="discret">Pas encore de montant proposé : il faut {{ mois_minimum }} mois d'historique, il en manque {{ b.mois_manquants }}. Vous pouvez déjà fixer vos plafonds.</p>
+{% else %}
+<p class="discret">Montant proposé : votre prévision de {{ b.mois_prevu|date:"F Y" }}, plus {{ marge }} %. Il n'est pas enregistré tant que vous ne l'acceptez pas.</p>
+{% endif %}
+{% if reprises %}<p class="message" role="status">Propositions recopiées, <strong>pas encore enregistrées</strong> : ajustez-les si besoin, puis enregistrez.</p>{% endif %}
+{% if nb_erreurs %}<p class="erreur" role="alert">Rien n'est enregistré : corrigez {{ nb_erreurs|pluralize:"la ligne signalée,les lignes signalées" }}, puis recommencez.</p>{% endif %}
+<form method="post" class="carte">
+  {% csrf_token %}
+  <div class="plafonds">
+    {% for l in lignes %}
+    <div>
+      <label for="{{ l.code }}">{{ l.libelle }}</label>
+      <input id="{{ l.code }}" name="{{ l.code }}" value="{{ l.saisie }}" inputmode="numeric" autocomplete="off" aria-describedby="aide-{{ l.code }}"{% if l.erreur %} aria-invalid="true"{% endif %}>
+      <p class="helptext" id="aide-{{ l.code }}">{% if l.erreur %}<span class="erreur">{{ l.erreur }} : écrivez un nombre entier supérieur à 0, par exemple 50 000.</span><br>{% endif %}{% if l.propose %}Proposé : <strong>{{ l.propose|intcomma }}</strong> (prévu : {{ l.prevu|intcomma }}){% elif not b.mois_manquants %}Pas de proposition : dépense rare, prévue à 0{% endif %}</p>
+    </div>
+    {% endfor %}
+  </div>
+  {# « Enregistrer » en premier : c'est le bouton que déclenche la touche Entrée #}
+  <p class="actions">
+    <button>Enregistrer</button>
+    {% if not b.mois_manquants %}<button class="secondaire" name="reprendre" value="1">Reprendre toutes les propositions</button>{% endif %}
+  </p>
+</form>
+{% endblock %}

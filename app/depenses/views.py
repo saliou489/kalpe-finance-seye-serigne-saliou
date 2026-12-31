@@ -5,6 +5,7 @@ Aucune vue n'appelle les objets Transaction, Import ou Correction autrement que 
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.humanize.templatetags.humanize import intcomma
 from django.core.exceptions import TooManyFilesSent
 from django.core.paginator import Paginator
 from django.http import JsonResponse
@@ -12,7 +13,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
-from depenses import corrections
+from depenses import corrections, plafonds
 from depenses.importation import importer_releve
 from depenses.models import Categorie, Correction, Import, Transaction
 from depenses.previsions import LIMITES, prevoir_budget_de
@@ -138,6 +139,35 @@ def previsions(request):
 @require_safe
 def api_previsions(request):
     return JsonResponse(prevoir_budget_de(request.user) | {"limites": LIMITES})
+
+
+# --- Plafonds (EF8)
+
+
+@require_http_methods(["GET", "HEAD", "POST"])
+def mes_plafonds(request):
+    lignes, budget = plafonds.formulaire_de(request.user)
+    reprises = "reprendre" in request.POST
+    if request.method == "POST":
+        for ligne in lignes:
+            ligne["saisie"] = request.POST.get(ligne["code"], "")
+            if reprises and ligne["propose"]:
+                ligne["saisie"] = intcomma(ligne["propose"])  # recopiée dans la case : l'utilisateur doit encore enregistrer
+        if not reprises:
+            montants = plafonds.lire_saisie(lignes)
+            if not any(ligne["erreur"] for ligne in lignes):
+                plafonds.enregistrer(request.user, montants)
+                messages.success(request, "Vos plafonds sont enregistrés.")
+                return redirect("plafonds")
+    contexte = {
+        "lignes": lignes,
+        "b": budget,
+        "reprises": reprises,
+        "nb_erreurs": sum(bool(ligne["erreur"]) for ligne in lignes),
+        "marge": config.MARGE_PLAFOND,
+        "mois_minimum": config.MOIS_MINIMUM,
+    }
+    return render(request, "depenses/plafonds.html", contexte)
 
 
 # --- Imports

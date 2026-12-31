@@ -1,4 +1,4 @@
-"""Adresses des transactions, des prévisions et des imports."""
+"""Adresses des transactions, des prévisions, des plafonds et des imports."""
 
 from django.urls import path
 from django.views.generic import RedirectView
@@ -14,6 +14,7 @@ urlpatterns = [
     path("corrections/<int:correction_id>/", views.proposer, name="correction"),
     path("corrections/<int:correction_id>/oublier/", views.oublier, name="oublier"),
     path("previsions/", views.previsions, name="previsions"),
+    path("plafonds/", views.mes_plafonds, name="plafonds"),
     path("imports/", views.liste_imports, name="imports"),
     path("imports/nouveau/", views.importer, name="importer"),
     path("imports/<int:import_id>/", views.detail_import, name="import"),

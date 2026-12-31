@@ -28,6 +28,10 @@
 | D-24 | 29/12/2026 | Nom court cherché dans le nom long : **lettre par lettre**, et non par mots entiers (options ci-dessous) | Un choix entre commerces retrouvés et opérations touchées à tort | validée (option A) |
 | D-25 | 29/12/2026 | Prévision par catégorie : **médiane** des mois passés, une fois retiré l'effet de chaque mois, multipliée par l'effet du mois à prévoir | WAPE moyen d'avril à juin 2026 (essai du pilotage) : 0,637 pour la moyenne de 3 mois, 0,535 pour la médiane, 0,527 avec l'effet du mois. La médiane est la valeur qui réduit l'écart absolu, et elle résiste aux dépenses rares et aux montants aberrants | validée |
 | D-26 | 29/12/2026 | Dans l'application, le **total** du mois est prévu à part, et l'écart avec la somme des catégories s'affiche en **« Imprévus »** | La somme des médianes est trop basse d'environ 19 %, car une dépense rare y vaut 0 ; le total prévu à part, de 6 % | validée |
+| D-27 | 30/12/2026 | Alertes, **une par catégorie** : « dépassé » si la dépense du mois est au-dessus du plafond ; « presque atteint » à partir de 80 % ; « risque le mois prochain » si la prévision est au-dessus du plafond | EF8 demande une alerte quand un plafond « est dépassé ou va l'être ». Un message global s'afficherait presque tous les mois (94 % des cas, constat 3) | validée |
+| D-28 | 30/12/2026 | Plafonds **fixés par l'utilisateur** ; l'application propose un montant tiré de sa prévision, modifiable | Les comptes de démonstration n'ont aucun plafond, et 12 cases vides découragent | validée |
+| D-29 | 30/12/2026 | Tableau de bord, page d'accueil : total et écart avec la période d'avant, alertes, catégories face à leur plafond, évolution par mois, filtre de période | Critère d'EF8 ; présentation inspirée du suivi mensuel de Wave (D-11) | validée |
+| D-30 | 30/12/2026 | Alertes trop nombreuses avec les plafonds proposés : montrer les **3 plus graves**, les autres repliées derrière un lien (options ci-dessous) | En juin 2026, les 10 utilisateurs de démonstration voient de 5 à 10 alertes chacun, 67 au total : trop pour être utiles | validée (option B) |
 
 ## Options pour les vrais choix
 
@@ -67,3 +71,10 @@
 - A. Lettre par lettre (**retenu**) : 98,33 % au rejeu, 78 opérations touchées à tort sur 167 739.
 - B. Mots entiers seulement : 97,24 %, 26 touchées à tort. Retrouve moins bien un nom mal écrit suivi d'un quartier.
 - Dans les deux cas, deux noms courts et proches restent confondus : « Taxi Ka » et « Taxi Kane ».
+
+**D-30, trop d'alertes avec les plafonds proposés** (mesure : `tests/test_exports_bruts.py`, juin 2026, 10 utilisateurs)
+- Constat : 67 alertes, dont 50 « dépassé », 17 « presque atteint » et aucun « risque ». Le loyer n'en explique que 9. La cause est la proposition elle-même : la prévision est une médiane (D-25), donc environ un mois sur deux la dépasse, souvent de beaucoup, et 10 % de marge n'y suffisent pas.
+- A. Ne rien changer : règle simple, mais une alerte pour deux catégories sur trois finit par ne plus être lue.
+- B. Montrer les 3 plus graves, les autres repliées derrière « Voir les autres » (**choisi par Saliou le 31/12**) : aucune n'est supprimée, ni D-27 ni D-28 ne changent. L'API les donne toutes.
+- C. Porter la marge de 10 à 50 % : 44 alertes au lieu de 67, mais des plafonds trop larges pour aider à dépenser moins.
+- D. Ne signaler un dépassement qu'au-delà de 5 000 F : 25 « dépassé » au lieu de 50, mais un plafond de 3 000 F dépassé du double resterait muet.

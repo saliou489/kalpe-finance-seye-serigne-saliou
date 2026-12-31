@@ -59,3 +59,9 @@ MOIS_COMPARES = 3  # avril, mai et juin 2026 : la comparaison exigée par le cah
 MOIS_DETAILLES = 12  # la même mesure sur un an, pour voir si le résultat est stable
 MOIS_MINIMUM = 3  # en dessous, l'application ne prévoit rien : une médiane de 1 ou 2 mois ne veut rien dire
 HISTORIQUES_ESSAYES = [3, 6, 12]  # en mois : un nouvel utilisateur n'a presque jamais un an de relevés
+
+# Plafonds et alertes (D-27, D-28, D-30)
+SEUIL_ALERTE = 80  # en % du plafond : « presque atteint » à partir de là
+MARGE_PLAFOND = 10  # en % ajoutés à la prévision pour proposer un plafond
+ARRONDI_PLAFOND = 500  # en FCFA, vers le haut
+ALERTES_VISIBLES = 3  # les plus graves ; les suivantes sont repliées, pas supprimées
