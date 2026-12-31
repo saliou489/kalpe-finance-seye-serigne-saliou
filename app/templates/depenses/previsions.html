@@ -6,17 +6,20 @@
 <h1>Prévision</h1>
 <p class="carte">Pas encore de prévision : il faut au moins {{ mois_minimum }} mois d'historique, il en manque {{ b.mois_manquants }}. <a href="{% url 'importer' %}">Importer un relevé</a></p>
 {% else %}
-<h1>Prévision pour {{ b.mois_prevu|date:"F Y" }}</h1>
-<p class="montant">{{ b.total_prevu|intcomma }} FCFA</p>
-<p>Pour chaque catégorie, l'application prend votre mois habituel, ni le plus cher ni le moins cher, et l'ajuste selon la période de l'année. Les « Imprévus » sont les dépenses rares : on sait qu'il y en aura, pas dans quelle catégorie.</p>
-<div class="carte tableau espace">
+<section class="carte">
+  <h1>Prévision pour {{ b.mois_prevu|date:"F Y" }}</h1>
+  <p class="montant nombre">{{ b.total_prevu|intcomma }} FCFA</p>
+  <p>Pour chaque catégorie, l'application prend votre mois habituel, ni le plus cher ni le moins cher, et l'ajuste selon la période de l'année. Les « Imprévus » sont les dépenses rares : on sait qu'il y en aura, pas dans quelle catégorie.</p>
+</section>
+<section class="carte">
+  <p class="legende discret" aria-hidden="true"><span><i class="depense"></i>Dépensé en {{ b.dernier_mois|date:"F" }}</span><span><i class="prevu"></i>Prévu en {{ b.mois_prevu|date:"F" }}</span></p>
   <table class="prevision">
     <thead>
       <tr><th>Catégorie</th><th class="nombre">Dépensé en {{ b.dernier_mois|date:"F Y" }} (FCFA)</th><th class="nombre">Prévu en {{ b.mois_prevu|date:"F Y" }} (FCFA)</th></tr>
     </thead>
     <tbody>
       {% for c in b.categories %}
-      <tr><td>{{ c.libelle }}</td><td class="nombre">{{ c.dernier|intcomma }}</td><td class="nombre">{{ c.prevu|intcomma }}</td></tr>
+      <tr><td>{{ c.libelle }}{% if plus_haut %}<div class="barres" aria-hidden="true"><i class="depense" style="width: {% widthratio c.dernier plus_haut 100 %}%"></i><i class="prevu" style="width: {% widthratio c.prevu plus_haut 100 %}%"></i></div>{% endif %}</td><td class="nombre">{{ c.dernier|intcomma }}</td><td class="nombre">{{ c.prevu|intcomma }}</td></tr>
       {% endfor %}
       <tr><td>Imprévus</td><td class="nombre"></td><td class="nombre">{{ b.imprevus|intcomma }}</td></tr>
     </tbody>
@@ -24,7 +27,7 @@
       <tr><th scope="row">Total</th><td class="nombre">{{ b.total_dernier|intcomma }}</td><td class="nombre">{{ b.total_prevu|intcomma }}</td></tr>
     </tfoot>
   </table>
-</div>
+</section>
 <section class="carte">
   <h2>Limites de cette prévision</h2>
   <p class="discret">Calculée sur {{ b.nb_mois }} mois d'historique. L'épargne, les retraits et les revenus ne sont pas des dépenses.</p>

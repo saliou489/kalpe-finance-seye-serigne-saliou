@@ -11,48 +11,29 @@
 {% else %}
 {# Dates des liens vers les transactions : exactement la période affichée #}
 {% with debut=t.periode.debut|date:"Y-m-d" fin=t.periode.fin|date:"Y-m-d" mois_alertes=t.mois_des_alertes|date:"F Y" %}
-<h1>Tableau de bord : {{ t.periode.en_lettres }}</h1>
-<p class="discret">Mois de référence : <strong>{{ t.mois_de_reference|date:"F Y" }}</strong>, le dernier de vos relevés (dernière opération le {{ t.derniere_operation|date:"d/m/Y" }}).</p>
-
-{% if erreur %}<p class="erreur" role="alert">{{ erreur }} Voici le dernier mois.</p>{% endif %}
-<div class="periode">
-  <nav class="filtres" aria-label="Période">
-    {% for code, nom in periodes %}<a href="?periode={{ code }}"{% if choix == code %} aria-current="true"{% endif %}>{{ nom }}</a>{% endfor %}
-  </nav>
-  <form method="get">
-    <input type="hidden" name="periode" value="dates">
-    <label for="du">ou du</label> <input type="date" id="du" name="du" value="{{ debut }}" required>
-    <label for="au">au</label> <input type="date" id="au" name="au" value="{{ fin }}" required>
-    <button class="secondaire">Afficher</button>
-  </form>
+<div>
+  <h1>Tableau de bord : {{ t.periode.en_lettres }}</h1>
+  <p class="discret">Dernier mois de vos relevés : <strong>{{ t.mois_de_reference|date:"F Y" }}</strong> (dernière opération le {{ t.derniere_operation|date:"d/m/Y" }}). Montants en FCFA.</p>
 </div>
+{% if erreur %}<p class="avis error" role="alert">{% include "_genre.html" with genre="error" only %} {{ erreur }} Voici le dernier mois.</p>{% endif %}
 
-<section class="carte espace">
-  <h2>Alertes de {{ mois_alertes }}</h2>
-  {% if t.periode.debut != t.mois_des_alertes or t.periode.mois_entiers != 1 %}<p class="discret">Un plafond est mensuel : les alertes portent sur {{ mois_alertes }} en entier.</p>{% endif %}
-  {% if t.alertes %}
-  <ul class="liste alertes">
-    {% for a in alertes_visibles %}{% include "depenses/alerte.html" %}{% endfor %}
-  </ul>
-  {% if alertes_repliees %}
-  <details class="autres">
-    <summary>{% if alertes_repliees|length == 1 %}Voir l'autre alerte{% else %}Voir les {{ alertes_repliees|length }} autres alertes{% endif %}</summary>
-    <ul class="liste alertes">
-      {% for a in alertes_repliees %}{% include "depenses/alerte.html" %}{% endfor %}
-    </ul>
-  </details>
-  {% endif %}
-  {% elif t.nb_plafonds %}
-  <p>Aucune alerte : {{ t.nb_plafonds|pluralize:"votre plafond est respecté,vos plafonds sont respectés" }}.</p>
-  {% else %}
-  <p>Vous n'avez pas encore de plafond, donc pas d'alerte. L'application peut vous proposer des montants : <a href="{% url 'plafonds' %}">fixer mes plafonds</a>.</p>
-  {% endif %}
-</section>
-
-<section class="carte chiffres espace">
-  <div class="principal">
+<div class="tableau">
+  <section class="carte deux">
+    <nav class="segments" aria-label="Période">
+      {% for code, nom in periodes %}<a href="?periode={{ code }}"{% if choix == code %} aria-current="true"{% endif %}>{% if code == "mois" %}{{ t.mois_de_reference|date:"F"|capfirst }}{% else %}{{ nom }}{% endif %}</a>{% endfor %}
+      {# Un lien et non un bouton : les dates s'ouvrent aussi sans JavaScript #}
+      <a href="?periode=dates&amp;du={{ debut }}&amp;au={{ fin }}"{% if choix == "dates" %} aria-current="true"{% endif %}>Dates</a>
+    </nav>
+    {% if choix == "dates" or erreur %}
+    <form method="get" class="dates">
+      <input type="hidden" name="periode" value="dates">
+      <label>Du <input type="date" name="du" value="{{ debut }}" required></label>
+      <label>Au <input type="date" name="au" value="{{ fin }}" required></label>
+      <button class="secondaire">Afficher</button>
+    </form>
+    {% endif %}
     <h2>Dépenses</h2>
-    <p class="valeur">{{ t.total_depenses|intcomma }} FCFA</p>
+    <p class="montant nombre">{{ t.total_depenses|intcomma }} FCFA</p>
     {% with c=t.comparaison %}
     <p class="discret">
       {% if c.rien_importe %}Rien n'a été importé pour cette période : vos relevés s'arrêtent le {{ t.derniere_operation|date:"j F Y" }}. Pas de comparaison avec la période d'avant.
@@ -60,48 +41,79 @@
       {% else %}{% if c.ecart > 0 %}{{ c.ecart|intcomma }} de plus{% elif c.ecart < 0 %}{{ c.ecart|cut:"-"|intcomma }} de moins{% else %}Autant{% endif %}{% if c.ecart and c.ecart_pourcent is not None %} ({% if c.ecart > 0 %}+{% else %}−{% endif %}{{ c.ecart_pourcent|cut:"-"|intcomma }} %){% endif %} que la période d'avant ({{ c.en_lettres }} : {{ c.depenses|intcomma }}).{% endif %}
     </p>
     {% endwith %}
-  </div>
-  <div><h2>Revenus</h2><p class="valeur">{{ t.revenus|intcomma }}</p></div>
-  <div><h2>Épargne</h2><p class="valeur">{{ t.epargne|intcomma }}</p><p class="helptext">Hors dépenses</p></div>
-  <div><h2>Retraits</h2><p class="valeur">{{ t.retraits|intcomma }}</p><p class="helptext">Hors dépenses</p></div>
-</section>
+    <div class="trio">
+      <div><h3>Revenus</h3><p class="nombre">{{ t.revenus|intcomma }}</p></div>
+      <div><h3>Épargne</h3><p class="nombre">{{ t.epargne|intcomma }}</p><p class="helptext">Hors dépenses</p></div>
+      <div><h3>Retraits</h3><p class="nombre">{{ t.retraits|intcomma }}</p><p class="helptext">Hors dépenses</p></div>
+    </div>
+  </section>
 
-<div class="colonnes">
-  <section class="carte">
-    <h2>Dépenses par catégorie</h2>
-    {% if t.categories %}
-    <p class="discret">En FCFA, avec la part du total.{% if t.nb_plafonds %} La barre montre la part du plafond déjà dépensée en {{ mois_alertes }}.{% endif %}</p>
-    <ul class="liste">
-      {% for c in t.categories %}
-      <li class="rang">
-        <p class="tete"><a href="{% url 'transactions' %}?categorie={{ c.code }}&amp;du={{ debut }}&amp;au={{ fin }}">{{ c.libelle }}</a>
-          <strong class="nombre">{{ c.montant|intcomma }} <span class="part discret">{% if c.montant and c.part < 1 %}&lt; 1{% else %}{{ c.part|floatformat:0 }}{% endif %} %</span></strong></p>
-        {% if c.plafond %}
-        <div class="jauge {{ c.etat }}" aria-hidden="true"><span style="width: {% if c.pourcent_plafond > 100 %}100{% else %}{{ c.pourcent_plafond }}{% endif %}%"></span></div>
-        <p class="helptext">{% if c.montant != c.depense_du_mois %}{{ mois_alertes|capfirst }} : {% endif %}{{ c.depense_du_mois|intcomma }} sur un plafond de {{ c.plafond|intcomma }}{% if c.etat == "depasse" %} · <span class="etat depasse">Dépassé</span>{% elif c.etat == "presque" %} · <span class="etat presque">Presque atteint</span>{% endif %}</p>
-        {% elif t.nb_plafonds %}<p class="helptext">Pas de plafond</p>{% endif %}
+  <section class="carte trois{% if t.evolution|length > 7 %} large{% endif %}">
+    <h2>Dépenses mois par mois</h2>
+    <p class="discret">En milliers de FCFA (k), par mois entier. En gras et en couleur vive, la période choisie.</p>
+    <ul class="liste colonnes{% if t.evolution|length > 7 %} longue{% endif %}">
+      {% for m in t.evolution %}
+      <li{% if m.choisi %} class="choisi"{% endif %} title="{{ m.mois|date:'F Y'|capfirst }} : {{ m.montant|intcomma }} FCFA">
+        <span class="cache">{{ m.mois|date:"F Y"|capfirst }} : {{ m.montant|intcomma }} FCFA{% if m.choisi %}, période choisie{% endif %}</span>
+        <div aria-hidden="true">{% if m.montant < 1000 %}{{ m.montant }}{% else %}{% widthratio m.montant 1000 1 as milliers %}{{ milliers|intcomma }} k{% endif %}<i style="--h: {{ m.longueur }}"></i>{{ m.mois|date:"N"|capfirst }}<br><span class="discret">{{ m.mois|date:"Y" }}</span></div>
       </li>
       {% endfor %}
     </ul>
+  </section>
+
+  <section class="carte large">
+    <h2>À surveiller en {{ mois_alertes }}</h2>
+    {% if t.periode.debut != t.mois_des_alertes or t.periode.mois_entiers != 1 %}<p class="discret">Un plafond est mensuel : les alertes portent sur {{ mois_alertes }} en entier.</p>{% endif %}
+    {% if t.alertes %}
+    <ul class="liste alertes">
+      {% for a in alertes_visibles %}{% include "depenses/alerte.html" %}{% endfor %}
+    </ul>
+    {% if alertes_repliees %}
+    <details>
+      <summary>{% if alertes_repliees|length == 1 %}Voir l'autre alerte{% else %}Voir les {{ alertes_repliees|length }} autres alertes{% endif %}</summary>
+      <ul class="liste alertes">
+        {% for a in alertes_repliees %}{% include "depenses/alerte.html" %}{% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+    {% elif t.nb_plafonds %}
+    <p>Aucune alerte : {{ t.nb_plafonds|pluralize:"votre plafond est respecté,vos plafonds sont respectés" }}.</p>
+    {% else %}
+    <p>Vous n'avez pas encore de plafond, donc pas d'alerte. L'application peut vous proposer des montants : <a href="{% url 'plafonds' %}">fixer mes plafonds</a>.</p>
+    {% endif %}
+  </section>
+
+  <section class="carte trois">
+    <h2>Où part l'argent</h2>
+    {% if t.categories %}
+    {% if t.nb_plafonds %}<p class="discret">La barre montre la part du plafond déjà dépensée en {{ mois_alertes }}.</p>{% endif %}
+    <ul class="liste">
+      {% for c in categories_visibles %}{% include "depenses/_rang.html" %}{% endfor %}
+    </ul>
+    {% if categories_repliees %}
+    <details class="repli">
+      <summary>{% if categories_repliees|length == 1 %}Voir l'autre catégorie{% else %}Voir les {{ categories_repliees|length }} autres catégories{% endif %}</summary>
+      <ul class="liste">
+        {% for c in categories_repliees %}{% include "depenses/_rang.html" %}{% endfor %}
+      </ul>
+    </details>
+    {% endif %}
     {% else %}<p>Aucune dépense sur cette période.</p>{% endif %}
   </section>
 
-  <div>
-    <section class="carte">
-      <h2>Dépenses mois par mois</h2>
-      <p class="discret">En FCFA, par mois entier. En vert foncé et en gras, la période choisie.</p>
-      <ul class="liste mois">
-        {% for m in t.evolution %}
-        <li{% if m.choisi %} class="choisi"{% endif %}><span>{{ m.mois|date:"F Y"|capfirst }}</span><span aria-hidden="true"><span class="barre" style="display: block; width: {{ m.longueur }}%"></span></span><span class="nombre">{{ m.montant|intcomma }}</span></li>
-        {% endfor %}
-      </ul>
-    </section>
+  <div class="cote deux">
     <section class="carte">
       <h2>À regarder</h2>
       <ul class="liste">
-        <li class="rang">{% if t.a_verifier %}<a href="{% url 'transactions' %}?a_verifier=1&amp;du={{ debut }}&amp;au={{ fin }}">À vérifier : {{ t.a_verifier|intcomma }}</a><br><span class="helptext">Confiance sous {{ score_minimum }} % : le modèle hésite.</span>{% else %}Aucune opération à vérifier.{% endif %}</li>
-        {% if t.non_classees %}<li class="rang"><a href="{% url 'transactions' %}?categorie=aucune&amp;du={{ debut }}&amp;au={{ fin }}">Non classée : {{ t.non_classees|intcomma }}</a><br><span class="helptext">Pas comptées dans les totaux tant qu'elles n'ont pas de catégorie.</span></li>{% endif %}
-        <li class="rang">{% if t.prevision %}<a href="{% url 'previsions' %}">Prévision de {{ t.prevision.mois|date:"F Y" }}</a> : {{ t.prevision.total|intcomma }} FCFA{% else %}<a href="{% url 'previsions' %}">Prévision du mois prochain</a> : pas encore assez d'historique.{% endif %}</li>
+        <li class="rang simple">{% if t.a_verifier %}<div><a href="{% url 'transactions' %}?a_verifier=1&amp;du={{ debut }}&amp;au={{ fin }}">À vérifier : {{ t.a_verifier|intcomma }}</a><p class="helptext">Confiance sous {{ score_minimum }} % : le modèle hésite.</p></div>{% else %}Aucune opération à vérifier.{% endif %}</li>
+        {% if t.non_classees %}<li class="rang simple"><div><a href="{% url 'transactions' %}?categorie=aucune&amp;du={{ debut }}&amp;au={{ fin }}">Non classée : {{ t.non_classees|intcomma }}</a><p class="helptext">Pas comptées dans les totaux tant qu'elles n'ont pas de catégorie.</p></div></li>{% endif %}
+        <li class="rang simple"><div>{% if t.prevision %}<a href="{% url 'previsions' %}">Prévision de {{ t.prevision.mois|date:"F Y" }}</a> : <strong class="nombre">{{ t.prevision.total|intcomma }} FCFA</strong>{% else %}<a href="{% url 'previsions' %}">Prévision du mois prochain</a> : pas encore assez d'historique.{% endif %}</div></li>
+      </ul>
+    </section>
+    <section class="carte">
+      <div class="titre"><h2>Dernières opérations</h2><a href="{% url 'transactions' %}?du={{ debut }}&amp;au={{ fin }}">Tout voir</a></div>
+      <ul class="liste">
+        {% for t in dernieres_operations %}{% include "depenses/_operation.html" %}{% empty %}<li>Aucune opération sur cette période.</li>{% endfor %}
       </ul>
     </section>
   </div>

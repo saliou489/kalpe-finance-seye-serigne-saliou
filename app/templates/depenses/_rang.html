@@ -1,0 +1,12 @@
+{% load humanize %}{# Une catégorie du tableau de bord, face à son plafond #}
+<li class="rang">
+  {% include "depenses/_icone.html" with code=c.code only %}
+  <div>
+    <p class="tete"><a href="{% url 'transactions' %}?categorie={{ c.code }}&amp;du={{ debut }}&amp;au={{ fin }}">{{ c.libelle }}</a>
+      <strong class="nombre">{{ c.montant|intcomma }}</strong></p>
+    {% if c.plafond %}
+    <div class="jauge {{ c.etat }}" aria-hidden="true"><span style="width: {% if c.pourcent_plafond > 100 %}100{% else %}{{ c.pourcent_plafond }}{% endif %}%"></span></div>
+    {% endif %}
+    <p class="discret">{% if c.montant and c.part < 1 %}&lt; 1{% else %}{{ c.part|floatformat:0 }}{% endif %} % du total{% if c.plafond %} · {% if c.montant != c.depense_du_mois %}{{ mois_alertes|capfirst }} : {% endif %}{{ c.depense_du_mois|intcomma }} sur un plafond de {{ c.plafond|intcomma }}{% if c.etat == "depasse" %} · <span class="etat depasse">Dépassé</span>{% elif c.etat == "presque" %} · <span class="etat presque">Presque atteint</span>{% endif %}{% elif t.nb_plafonds %} · Pas de plafond{% endif %}</p>
+  </div>
+</li>

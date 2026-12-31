@@ -18,7 +18,7 @@ from depenses.importation import importer_releve
 from depenses.models import Categorie, Correction, Import, Transaction
 from depenses.previsions import LIMITES, prevoir_budget_de
 from depenses.releves import FichierRefuse
-from depenses.tableau import PeriodeFausse, construire_tableau, lire_dates
+from depenses.tableau import Periode, PeriodeFausse, construire_tableau, lire_dates, operations_de
 from ml import config
 
 
@@ -59,6 +59,11 @@ def tableau_de_bord(request):
     except PeriodeFausse as e:
         erreur, tableau = str(e), construire_tableau(request.user, {})  # le mois de référence, avec le message
     alertes = tableau.get("alertes", [])  # déjà triées, la plus grave d'abord
+    categories = tableau.get("categories", [])  # la plus chère d'abord
+    dernieres = []  # pour la page seulement : l'API garde sa réponse
+    if "periode" in tableau:
+        periode = Periode(tableau["periode"]["debut"], tableau["periode"]["fin"])
+        dernieres = operations_de(request.user, periode).select_related("categorie")[:config.DERNIERES_OPERATIONS]
     contexte = {
         "t": tableau,
         "erreur": erreur,
@@ -66,6 +71,9 @@ def tableau_de_bord(request):
         "periodes": [("mois", "Dernier mois"), ("3mois", "3 mois"), ("6mois", "6 mois")],
         "alertes_visibles": alertes[:config.ALERTES_VISIBLES],
         "alertes_repliees": alertes[config.ALERTES_VISIBLES:],
+        "categories_visibles": categories[:config.CATEGORIES_VISIBLES],
+        "categories_repliees": categories[config.CATEGORIES_VISIBLES:],
+        "dernieres_operations": dernieres,
         "score_minimum": round(config.SCORE_A_VERIFIER * 100),
     }
     return render(request, "depenses/tableau.html", contexte)
@@ -189,7 +197,10 @@ def oublier(request, correction_id):
 
 @require_safe
 def previsions(request):
-    contexte = {"b": prevoir_budget_de(request.user), "limites": LIMITES, "mois_minimum": config.MOIS_MINIMUM}
+    budget = prevoir_budget_de(request.user)
+    # Toutes les barres de la page ont la même échelle : la plus longue est le plus gros montant
+    plus_haut = max((c[nom] for c in budget.get("categories", []) for nom in ("dernier", "prevu")), default=0)
+    contexte = {"b": budget, "plus_haut": plus_haut, "limites": LIMITES, "mois_minimum": config.MOIS_MINIMUM}
     return render(request, "depenses/previsions.html", contexte)
 
 

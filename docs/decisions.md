@@ -32,6 +32,7 @@
 | D-28 | 30/12/2026 | Plafonds **fixés par l'utilisateur** ; l'application propose un montant tiré de sa prévision, modifiable | Les comptes de démonstration n'ont aucun plafond, et 12 cases vides découragent | validée |
 | D-29 | 30/12/2026 | Tableau de bord, page d'accueil : total et écart avec la période d'avant, alertes, catégories face à leur plafond, évolution par mois, filtre de période | Critère d'EF8 ; présentation inspirée du suivi mensuel de Wave (D-11) | validée |
 | D-30 | 30/12/2026 | Alertes trop nombreuses avec les plafonds proposés : montrer les **3 plus graves**, les autres repliées derrière un lien (options ci-dessous) | En juin 2026, les 10 utilisateurs de démonstration voient de 5 à 10 alertes chacun, 67 au total : trop pour être utiles | validée (option B) |
+| D-31 | 31/12/2026 | Nouveau design (téléphone, tablette, ordinateur, mode nuit) et 4 ajouts : « Il vous reste », recherche, graphique des mois avec les fêtes, export CSV | Maquette choisie par Saliou. L'application doit se lire sur un téléphone, où sont Wave et Orange Money. Calculs, modèles, base et réponses JSON inchangés | validée |
 
 ## Options pour les vrais choix
 

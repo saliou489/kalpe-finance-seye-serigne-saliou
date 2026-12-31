@@ -4,8 +4,8 @@
 {% block contenu %}
 <p><a href="{% url 'transactions' %}">Retour aux transactions</a></p>
 <section class="carte">
-  <h1>{{ t.libelle }}</h1>
-  <p class="montant {{ t.sens }}">{% if t.sens == "debit" %}−{% else %}+{% endif %}{{ t.montant_fcfa|intcomma }} FCFA</p>
+  <div class="entete">{% include "depenses/_icone.html" with code=t.categorie_id only %}<h1>{{ t.libelle }}</h1></div>
+  <p class="montant nombre {{ t.sens }}">{% if t.sens == "debit" %}−{% else %}+{% endif %}{{ t.montant_fcfa|intcomma }} FCFA</p>
   <dl>
     <dt>Date</dt><dd>{% if t.heure_connue %}{{ t.date_heure|date:"d/m/Y à H:i" }}{% else %}{{ t.date_heure|date:"d/m/Y" }}{% endif %}</dd>
     <dt>Source</dt><dd>{{ t.source }}</dd>

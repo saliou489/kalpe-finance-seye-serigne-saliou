@@ -97,6 +97,7 @@ L'application Django et PostgreSQL tournent dans deux conteneurs ; `docker compo
 - **Cloisonnement** : les vues lisent les données par un seul point d'accès, `pour(utilisateur)`. La transaction d'un autre donne 404, comme si elle n'existait pas.
 - **Privé par défaut** : toute nouvelle page exige la connexion, sauf mention contraire.
 - Limite : le cloisonnement est assuré par l'application, pas par PostgreSQL ; un test le vérifie en page et en JSON.
+- **Interface** (D-31) : une colonne sur téléphone, deux sur tablette, la grille complète sur ordinateur, avec un mode nuit. Une seule feuille de style et un petit script, sans rien charger d'Internet ; sans JavaScript, tout fonctionne sauf le mode nuit. Une alerte ou une erreur porte toujours un mot, jamais une couleur seule.
 
 ## Import des relevés
 

@@ -4,8 +4,9 @@
 {% block contenu %}
 <h1>Importer un relevé</h1>
 {% if bilans %}
-<div class="carte tableau espace">
-  <table>
+<section class="carte">
+  <div class="titre"><h2>Résultat de l'import</h2><a href="{% url 'transactions' %}">Voir mes transactions</a></div>
+  <table class="fiches">
     <thead>
       <tr><th>Fichier</th><th>Format</th><th class="nombre">Ajoutées</th><th class="nombre">Doublons</th><th class="nombre">Rejetées</th><th class="nombre">Classées</th><th class="nombre">À vérifier</th></tr>
     </thead>
@@ -15,33 +16,35 @@
         {% if b.releve %}
         <td><a href="{% url 'import' b.releve.id %}">{{ b.nom }}</a></td>
         <td>{{ b.releve.source }}</td>
-        <td class="nombre">{{ b.releve.nb_ajoutees|intcomma }}</td>
-        <td class="nombre">{{ b.releve.nb_doublons|intcomma }}</td>
-        <td class="nombre{% if b.releve.nb_rejetees %} erreur{% endif %}">{{ b.releve.nb_rejetees|intcomma }}</td>
+        <td class="nombre" data-titre="Ajoutées">{{ b.releve.nb_ajoutees|intcomma }}</td>
+        <td class="nombre" data-titre="Doublons">{{ b.releve.nb_doublons|intcomma }}</td>
+        <td class="nombre{% if b.releve.nb_rejetees %} erreur{% endif %}" data-titre="Rejetées">{{ b.releve.nb_rejetees|intcomma }}</td>
         {% with c=b.releve.classement %}
-        <td class="nombre">{{ c.classees|intcomma }}</td>
-        <td class="nombre">{{ c.a_verifier|intcomma }}</td>
+        <td class="nombre" data-titre="Classées">{{ c.classees|intcomma }}</td>
+        <td class="nombre" data-titre="À vérifier">{{ c.a_verifier|intcomma }}</td>
         {% endwith %}
         {% else %}
         <td>{{ b.nom }}</td>
-        <td colspan="6" class="erreur">{{ b.erreur }}</td>
+        <td colspan="6"><p class="avis error">{% include "_genre.html" with genre="error" only %} {{ b.erreur }}</p></td>
         {% endif %}
       </tr>
       {% endfor %}
     </tbody>
   </table>
-</div>
-<p><a href="{% url 'transactions' %}">Voir mes transactions</a></p>
+</section>
 {% endif %}
+{% if erreur %}<p class="avis error" role="alert">{% include "_genre.html" with genre="error" only %} {{ erreur }}</p>{% endif %}
 <section class="carte">
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
-    <div>
-      <label for="fichiers">Un ou plusieurs relevés</label>
-      <p class="helptext" id="aide">Wave, Orange Money ou banque, au format CSV, {{ taille_max }} Mo au maximum par fichier, {{ fichiers_max }} fichiers au maximum par envoi. Le format est reconnu tout seul.</p>
-      {% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
+    <div class="zone">
+      {% include "_symbole.html" with nom="envoi" only %}
+      <label for="fichiers">Choisir un ou plusieurs relevés</label>
+      {# Rempli par app.js ; sans JavaScript, le champ du navigateur montre lui-même les noms #}
+      <p class="noms" id="noms" aria-live="polite"></p>
       <input type="file" id="fichiers" name="fichiers" accept=".csv" aria-describedby="aide" multiple required>
     </div>
+    <p class="helptext" id="aide">Wave, Orange Money ou banque, au format CSV, {{ taille_max }} Mo au maximum par fichier, {{ fichiers_max }} fichiers au maximum par envoi. Le format est reconnu tout seul.</p>
     <button>Importer</button>
   </form>
 </section>

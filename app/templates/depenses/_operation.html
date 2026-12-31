@@ -1,0 +1,26 @@
+{% load humanize %}{# Une opération en fiche. complete : avec les boutons pour confirmer ou changer la catégorie #}
+<li class="operation{% if complete %} complete{% endif %}">
+  {% include "depenses/_icone.html" with code=t.categorie_id only %}
+  <div class="quoi">
+    <p><a href="{% url 'transaction' t.id %}">{{ t.libelle }}</a></p>
+    <p class="discret">{{ t.categorie|default:"Non classée" }} · {{ t.source }}{% if not complete %} · {{ t.date_heure|date:"j F" }}{% endif %}{% if t.score_confiance is not None %} · confiance {% include "depenses/_score.html" %}{% endif %}</p>
+  </div>
+  <strong class="nombre {{ t.sens }}">{% if t.sens == "debit" %}−{% else %}+{% endif %}{{ t.montant_fcfa|intcomma }}</strong>
+  {% if complete %}
+  <div class="agir">
+    {% if t.a_verifier %}
+    {# Valider la catégorie du modèle sans la changer : même action que « Valider » dans la liste #}
+    <form method="post" action="{% url 'corriger' t.id %}">
+      {% csrf_token %}
+      <input type="hidden" name="suite" value="{{ request.get_full_path }}">
+      <input type="hidden" name="categorie" value="{{ t.categorie_id }}">
+      <button>C'est bon<span class="cache"> : {{ t.libelle }} est en {{ t.categorie }}</span></button>
+    </form>
+    {% endif %}
+    <details>
+      <summary>{% if t.categorie_id %}Changer{% else %}Classer{% endif %}<span class="cache"> {{ t.libelle }}</span></summary>
+      {% include "depenses/_categorie.html" %}
+    </details>
+  </div>
+  {% endif %}
+</li>

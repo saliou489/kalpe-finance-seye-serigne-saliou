@@ -3,8 +3,8 @@
 {% block titre %}{{ i.nom_fichier }} · Kalpé Finance{% endblock %}
 {% block contenu %}
 <p><a href="{% url 'imports' %}">Retour à mes imports</a></p>
-<section class="carte espace">
-  <h1>{{ i.nom_fichier }}</h1>
+<section class="carte">
+  <div class="entete"><h1>{{ i.nom_fichier }}</h1></div>
   <dl>
     <dt>Importé le</dt><dd>{{ i.date_import|date:"d/m/Y à H:i" }}</dd>
     <dt>Format reconnu</dt><dd>{{ i.source }}</dd>
@@ -18,22 +18,22 @@
   </dl>
 </section>
 {% if page.paginator.count %}
-<h2>Lignes rejetées</h2>
-<p class="discret">Ces lignes ne sont pas dans vos transactions. Le reste du fichier a été importé.</p>
-<div class="carte tableau">
-  <table>
+<section class="carte">
+  <h2>Lignes rejetées</h2>
+  <p class="discret">Ces lignes ne sont pas dans vos transactions. Le reste du fichier a été importé.</p>
+  <table class="fiches">
     <thead><tr><th class="nombre">Ligne</th><th>Motif</th><th>Contenu du fichier</th></tr></thead>
     <tbody>
       {% for r in page %}
       <tr>
-        <td class="nombre">{{ r.numero_ligne }}</td>
-        <td>{{ r.motif }}</td>
-        <td><code>{{ r.contenu }}</code></td>
+        <td class="nombre" data-titre="Ligne">{{ r.numero_ligne }}</td>
+        <td data-titre="Motif">{{ r.motif }}</td>
+        <td data-titre="Contenu du fichier"><code>{{ r.contenu }}</code></td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
-</div>
+</section>
 {% include "depenses/_pages.html" %}
 {% endif %}
 {% endblock %}

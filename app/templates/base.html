@@ -6,40 +6,50 @@
   <title>{% block titre %}Kalpé Finance{% endblock %}</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{% static 'style.css' %}">
+  {# Ni defer ni fin de page : le mode nuit doit être posé avant l'affichage #}
+  <script src="{% static 'app.js' %}"></script>
 </head>
 <body>
   <header>
     <div class="cadre">
       <a class="marque" href="{% url 'accueil' %}">Kalpé Finance</a>
+      <button type="button" class="rond bouton-lune" id="lune" aria-label="Mode nuit">{% include "_symbole.html" with nom="lune" classe="lune" only %}{% include "_symbole.html" with nom="soleil" classe="soleil" only %}</button>
       {% block menu %}
-      {% if user.is_authenticated %}
-      <div class="compte">
-        <span class="discret">{{ user.username }}</span>
-        <form method="post" action="{% url 'deconnexion' %}">
-          {% csrf_token %}
-          <button class="lien">Se déconnecter</button>
-        </form>
-      </div>
-      {% endif %}
-      <nav aria-label="Menu">
+      <button type="button" class="rond bouton-menu" id="bouton-menu" aria-expanded="false" aria-controls="panneau" aria-label="Menu">{% include "_symbole.html" with nom="menu" only %}</button>
+      <div class="panneau" id="panneau">
+        {# « page » : la page même ; « true » : une page de cette partie, comme le détail d'une transaction #}
+        {% with ici=request.resolver_match.url_name %}
+        <nav class="menu" aria-label="Menu">
+          {% if user.is_authenticated %}
+          <a href="{% url 'accueil' %}"{% if ici == "accueil" %} aria-current="page"{% endif %}>Tableau de bord</a>
+          <a href="{% url 'transactions' %}"{% if ici == "transactions" %} aria-current="page"{% elif ici == "transaction" %} aria-current="true"{% endif %}>Transactions</a>
+          <a href="{% url 'plafonds' %}"{% if ici == "plafonds" %} aria-current="page"{% endif %}>Plafonds</a>
+          <a href="{% url 'previsions' %}"{% if ici == "previsions" %} aria-current="page"{% endif %}>Prévision</a>
+          <a href="{% url 'corrections' %}"{% if ici == "corrections" %} aria-current="page"{% elif ici == "correction" %} aria-current="true"{% endif %}>Corrections</a>
+          <a href="{% url 'imports' %}"{% if ici == "imports" %} aria-current="page"{% elif ici == "import" or ici == "importer" %} aria-current="true"{% endif %}>Imports</a>
+          {% else %}
+          <a href="{% url 'connexion' %}"{% if ici == "connexion" %} aria-current="page"{% endif %}>Connexion</a>
+          <a href="{% url 'inscription' %}"{% if ici == "inscription" %} aria-current="page"{% endif %}>Inscription</a>
+          {% endif %}
+        </nav>
+        {% endwith %}
         {% if user.is_authenticated %}
-          <a href="{% url 'accueil' %}">Tableau de bord</a>
-          <a href="{% url 'transactions' %}">Transactions</a>
-          <a href="{% url 'plafonds' %}">Mes plafonds</a>
-          <a href="{% url 'previsions' %}">Prévision</a>
-          <a href="{% url 'corrections' %}">Mes corrections</a>
-          <a href="{% url 'imports' %}">Mes imports</a>
-          <a href="{% url 'importer' %}">Importer un relevé</a>
-        {% else %}
-          <a href="{% url 'connexion' %}">Connexion</a>
-          <a href="{% url 'inscription' %}">Inscription</a>
+        <a class="bouton importer" href="{% url 'importer' %}">Importer un relevé</a>
+        <div class="compte">
+          <b>{{ user.username }}</b>
+          <form method="post" action="{% url 'deconnexion' %}">
+            {% csrf_token %}
+            <button class="lien">Se déconnecter</button>
+          </form>
+        </div>
         {% endif %}
-      </nav>
+      </div>
       {% endblock %}
     </div>
   </header>
-  <main class="cadre">
-    {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
+  <div class="voile"></div>
+  <main>
+    {% for message in messages %}<p class="avis {{ message.level_tag }}" role="status">{% include "_genre.html" with genre=message.level_tag only %} {{ message }}</p>{% endfor %}
     {% block contenu %}{% endblock %}
   </main>
 </body>

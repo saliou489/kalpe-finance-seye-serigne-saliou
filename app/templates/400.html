@@ -1,13 +1,15 @@
 {% extends "base.html" %}
 {% block titre %}Demande refusée · Kalpé Finance{% endblock %}
 {% block contenu %}
+<section class="carte etroite">
 {% if fichiers_max %}
 <h1>Trop de fichiers</h1>
 <p>Un envoi contient {{ fichiers_max }} fichiers au maximum. Aucun fichier de cet envoi n'a été importé : recommencez en plusieurs fois.</p>
-<p><a href="{% url 'importer' %}">Retour à l'import</a></p>
+<p><a class="bouton" href="{% url 'importer' %}">Retour à l'import</a></p>
 {% else %}
 <h1>Demande refusée</h1>
 <p>L'application n'a pas pu lire cette demande.</p>
-<p><a href="{% url 'accueil' %}">Retour à l'accueil</a></p>
+<p><a class="bouton" href="{% url 'accueil' %}">Retour à l'accueil</a></p>
 {% endif %}
+</section>
 {% endblock %}

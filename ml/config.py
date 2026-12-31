@@ -69,3 +69,5 @@ ALERTES_VISIBLES = 3  # les plus graves ; les suivantes sont repliées, pas supp
 # Tableau de bord (D-29)
 MOIS_EVOLUTION_MIN = 6  # un seul mois ne montrerait aucune évolution
 MOIS_EVOLUTION_MAX = 24  # au-delà, la page deviendrait illisible
+CATEGORIES_VISIBLES = 5  # les plus chères ; les suivantes sont repliées, pas supprimées
+DERNIERES_OPERATIONS = 5

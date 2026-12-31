@@ -3,22 +3,21 @@
 {% block titre %}Mes imports · Kalpé Finance{% endblock %}
 {% block contenu %}
 <h1>Mes imports</h1>
-<p><a href="{% url 'importer' %}">Importer un relevé</a></p>
 {% if page.paginator.count %}
-<div class="carte tableau">
-  <table>
+<div class="carte">
+  <table class="fiches">
     <thead>
-      <tr><th>Date</th><th>Fichier</th><th>Format</th><th class="nombre">Ajoutées</th><th class="nombre">Doublons</th><th class="nombre">Rejetées</th></tr>
+      <tr><th>Fichier</th><th>Format</th><th>Date</th><th class="nombre">Ajoutées</th><th class="nombre">Doublons</th><th class="nombre">Rejetées</th></tr>
     </thead>
     <tbody>
       {% for i in page %}
       <tr>
-        <td>{{ i.date_import|date:"d/m/Y H:i" }}</td>
         <td><a href="{% url 'import' i.id %}">{{ i.nom_fichier }}</a></td>
         <td>{{ i.source }}</td>
-        <td class="nombre">{{ i.nb_ajoutees|intcomma }}</td>
-        <td class="nombre">{{ i.nb_doublons|intcomma }}</td>
-        <td class="nombre{% if i.nb_rejetees %} erreur{% endif %}">{{ i.nb_rejetees|intcomma }}</td>
+        <td>{{ i.date_import|date:"d/m/Y H:i" }}</td>
+        <td class="nombre" data-titre="Ajoutées">{{ i.nb_ajoutees|intcomma }}</td>
+        <td class="nombre" data-titre="Doublons">{{ i.nb_doublons|intcomma }}</td>
+        <td class="nombre{% if i.nb_rejetees %} erreur{% endif %}" data-titre="Rejetées">{{ i.nb_rejetees|intcomma }}</td>
       </tr>
       {% endfor %}
     </tbody>
@@ -26,6 +25,6 @@
 </div>
 {% include "depenses/_pages.html" %}
 {% else %}
-<p class="carte">Aucun import pour le moment.</p>
+<p class="carte">Aucun import pour le moment. <a href="{% url 'importer' %}">Importer un relevé</a></p>
 {% endif %}
 {% endblock %}

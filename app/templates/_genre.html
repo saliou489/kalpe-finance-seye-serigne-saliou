@@ -1,0 +1,2 @@
+{# Début d'un message : une icône et un mot, pour ne pas compter sur la couleur seule #}
+{% include "_symbole.html" with nom=genre only %}<strong class="genre">{% if genre == "success" %}Succès{% elif genre == "error" %}Erreur{% else %}Information{% endif %} :</strong>

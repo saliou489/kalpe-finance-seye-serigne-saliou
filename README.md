@@ -35,8 +35,10 @@ Se connecter en `awa`. La page d'accueil montre juin 2026, le dernier mois de se
 1. Trois alertes, une de chaque sorte : « Dépassé » (Restauration), « Presque atteint » (Alimentation), « Risque le mois prochain » (Eau et électricité, d'après la prévision de juillet). Au-delà de trois, les moins graves sont repliées.
 2. Choisir « 3 mois » ou des dates : la période reste dans l'adresse. Un plafond étant mensuel, les alertes portent sur le dernier mois de la période.
 3. Cliquer sur une catégorie : ses opérations de la période.
-4. « Mes plafonds » : un montant est proposé par catégorie ; rien n'est enregistré sans validation.
-5. Dans « Transactions », le modèle a mis en Alimentation l'achat « Boutique Mode Sandaga » du 9 juin (10 000 F). Choisir « Habillement et beauté », puis « Valider » : l'application propose de changer aussi les deux autres achats, de mars et de mai. Cliquer sur « Mettre en Habillement et beauté », puis revenir au « Tableau de bord » : l'Alimentation est passée de 89 % à 69 % de son plafond, et son alerte a disparu.
+4. « Plafonds » : un montant est proposé par catégorie ; rien n'est enregistré sans validation.
+5. Dans « Transactions », le modèle a mis en Alimentation l'achat « Boutique Mode Sandaga » du 9 juin (10 000 F). Cliquer sur « Changer », choisir « Habillement et beauté », puis « Valider » : l'application propose de changer aussi les deux autres achats, de mars et de mai. Cliquer sur « Mettre en Habillement et beauté », puis revenir au « Tableau de bord » : l'Alimentation est passée de 89 % à 69 % de son plafond, et son alerte a disparu.
+
+Sur un écran étroit, le menu s'ouvre avec le bouton en haut à droite. La lune, à côté, passe en mode nuit ; le choix reste dans le navigateur.
 
 La même chose en JSON : http://localhost:8000/api/tableau-de-bord/ (mêmes filtres : `?periode=3mois`, ou `?periode=dates&du=2026-04-01&au=2026-05-15`).
 
@@ -48,17 +50,17 @@ Menu « Importer un relevé » : choisir un ou plusieurs fichiers CSV. Le format
 
 - `docs/fichiers_exemple/banque_avec_erreurs.csv` : relevé inventé, 2 opérations ajoutées et 12 lignes rejetées avec leur motif.
 - `tests/donnees/` : un relevé inventé et sain par format. Les deux fichiers Wave ont le mois de mars en commun, compté une seule fois.
-- « Mes imports » garde l'historique ; cliquer sur un fichier montre ses lignes rejetées.
+- « Imports » garde l'historique ; cliquer sur un fichier montre ses lignes rejetées.
 - Chaque opération importée reçoit une catégorie et un score de confiance. Sous 80 %, elle porte la mention « à vérifier » ; le filtre du même nom, en haut des transactions, les réunit.
 
 ### Essayer la correction apprise
 
 Corriger une opération apprend à l'application ce commerce, pour cet utilisateur seulement. Avec les relevés fournis (`data/kalpe_datasets/exports_bruts/`) :
 
-1. Importer `U0601_wave_2026T1.csv`. Dans « Transactions », mettre « CB Marché Mermoz 4 » en « Famille et cérémonies », puis « Valider ».
+1. Importer `U0601_wave_2026T1.csv`. Dans « Transactions », cliquer sur « Changer » à côté de « CB Marché Mermoz 4 », choisir « Famille et cérémonies », puis « Valider ».
 2. L'application propose aussi « CB Macrhe Mermoz 4 », déjà importée : accepter ou non.
 3. Importer `U0601_wave_mars_juin.csv` : « Achat Marche Mermoz 4 » et « Marché Mermoz 4 » arrivent en « Famille et cérémonies », classées par « Correction ».
-4. Les mêmes fichiers chez un autre utilisateur restent en « Alimentation ». « Mes corrections » permet d'oublier un choix.
+4. Les mêmes fichiers chez un autre utilisateur restent en « Alimentation ». « Corrections » permet d'oublier un choix.
 
 ### Voir la prévision
 
@@ -126,4 +128,5 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/03_prevision.ipynb
 | Claude Code (Anthropic) | Écriture de la correction apprise et du rejeu, à partir de consignes ; méthode validée par l'étudiant (D-20 à D-24) | `ml/preferences.py`, `ml/rejouer.py`, `app/depenses/corrections.py` et ses pages, `tests/test_preferences.py`, `tests/test_corrections.py` |
 | Claude Code (Anthropic) | Écriture de la prévision, de son évaluation et de sa page, à partir de consignes ; méthode validée par l'étudiant (D-12, D-25, D-26) | `ml/prevision.py`, `ml/prevoir.py`, `app/depenses/previsions.py` et sa page, `notebooks/03_prevision.ipynb`, `tests/test_prevision.py`, `tests/test_previsions_application.py`, `docs/evaluation_prevision.md` |
 | Claude Code (Anthropic) | Écriture des plafonds, des alertes, du tableau de bord et des relevés inventés d'`awa`, à partir de consignes ; règles validées par l'étudiant (D-27 à D-30) | `app/depenses/plafonds.py`, `app/depenses/tableau.py` et leurs pages, `app/depenses/demo/`, `tests/test_plafonds.py`, `tests/test_tableau.py` |
+| Claude Code (Anthropic) | Écriture du design (téléphone, tablette, ordinateur, mode nuit), à partir d'une maquette validée par l'étudiant (D-31) | `app/static/`, `app/templates/`, `tests/test_design.py` |
 | Claude Code (Anthropic) | Écriture de l'application, à partir de consignes | Docker, `app/` (comptes, schéma, transactions, import des relevés, classement des opérations), `tests/test_application.py`, `tests/test_classement.py`, `tests/test_releves.py`, `tests/test_import.py`, `tests/test_exports_bruts.py`, relevés inventés (`tests/donnees/`, `docs/fichiers_exemple/`), `docs/schema.md` |
