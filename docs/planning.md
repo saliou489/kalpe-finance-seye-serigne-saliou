@@ -1,6 +1,6 @@
 # Planning Kalpé Finance (version 2, 25/12/2026)
 
-Tout terminé le **vendredi 1er janvier**. Samedi 2 et dimanche 3 : bouée de sauvetage. Soutenance lundi 4 à 8 h.
+Fin prévue le vendredi 1er janvier, **reportée au samedi 2**. Dimanche 3 : bouée de sauvetage. Soutenance lundi 4 à 8 h.
 
 | Jour | Travail | Fini quand | Heures | Fait |
 |---|---|---|---|---|
@@ -11,8 +11,9 @@ Tout terminé le **vendredi 1er janvier**. Samedi 2 et dimanche 3 : bouée de sa
 | Mar. 29/12 | Baseline, modèle, score de confiance, analyse d'erreurs | EF5, `categories_test.csv` | 5 h | ✔ |
 | Mer. 30/12 | Correction apprise et rejeu ; prévision (2 méthodes) | EF6, EF7, 2 autres CSV | 5 h | ✔ |
 | Jeu. 31/12 | Tableau de bord, plafonds, alertes ; installation à blanc ; relecture 2 | EF8, application complète, `v0.5` | 4 h | ✔ |
-| Ven. 01/01 | README, rapport assemblé, relecture 3 | `v1.0` | 3 h | |
-| Sam. 02 et dim. 03 | Rattrapage seulement ; répétition de soutenance | | | |
+| Ven. 01/01 | Travail reporté au samedi 2 | | | |
+| Sam. 02/01 | README, rapport assemblé, relecture 3 (prévus le vendredi 1er) | `v1.0` | 3 h | |
+| Dim. 03/01 | Rattrapage seulement ; répétition de soutenance | | | |
 | Lun. 04/01 | Soutenance | | | |
 
 ## Règles

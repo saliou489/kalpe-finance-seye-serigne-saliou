@@ -1,6 +1,8 @@
 # Kalpé Finance
 
-Application web multi-utilisateurs de suivi des dépenses (projet individuel, L3 ISD, BEM TECH).
+Application web multi-utilisateurs de suivi des dépenses : elle importe des relevés Wave, Orange Money et banque, les classe, apprend des corrections et prévoit le mois suivant. Projet individuel de Serigne Saliou Seye, L3 ISD, BEM TECH.
+
+Rapport du projet : [docs/rapport.pdf](docs/rapport.pdf).
 
 ## Installation et lancement
 
@@ -16,8 +18,16 @@ docker compose up
 L'application est prête quand le terminal affiche `Listening at`. Ouvrir http://localhost:8000. Le premier lancement télécharge les images ; les suivants fonctionnent sans Internet.
 
 - Arrêter : `Ctrl+C`. Tout effacer, base comprise : `docker compose down -v`.
-- Port 8000 déjà pris : changer `PORT` dans `.env`.
 - Après une modification du code : `docker compose up --build`.
+
+### En cas de problème
+
+| Ce que l'on voit | Que faire |
+|---|---|
+| `failed to connect to the docker API`, ou `Cannot connect to the Docker daemon` | Docker Desktop n'est pas démarré : l'ouvrir, attendre qu'il soit prêt, puis relancer `docker compose up` |
+| `port is already allocated`, ou `ports are not available` | Le port 8000 est occupé : mettre `PORT=8001` dans `.env`, relancer `docker compose up`, puis ouvrir http://localhost:8001 |
+| Le premier lancement semble figé sur `Downloading` ou `pip install` | Il télécharge les images et les bibliothèques : plusieurs minutes, davantage si la connexion est lente. Laisser finir |
+| Le téléchargement s'arrête sur une erreur (`timeout`, `connection reset`) | Relancer `docker compose up` : les étapes déjà finies ne sont pas refaites. Si l'erreur revient, changer de réseau |
 
 ### Comptes de démonstration
 
@@ -50,7 +60,7 @@ Pour voir le cloisonnement : ouvrir une transaction de `awa`, copier son adresse
 
 Menu « Importer un relevé » : choisir un ou plusieurs fichiers CSV. Le format (Wave, Orange Money ou banque) est reconnu par le contenu.
 
-- `docs/fichiers_exemple/banque_avec_erreurs.csv` : relevé inventé, 2 opérations ajoutées et 12 lignes rejetées avec leur motif.
+- `docs/fichiers_exemple/banque_avec_erreurs.csv` : relevé inventé, 2 opérations ajoutées et 12 lignes rejetées avec leur motif. Une seule est ajoutée si `tests/donnees/banque.csv` est déjà importé : le même salaire est dans les deux.
 - `tests/donnees/` : un relevé inventé et sain par format. Les deux fichiers Wave ont le mois de mars en commun, compté une seule fois.
 - « Imports » garde l'historique ; cliquer sur un fichier montre ses lignes rejetées.
 - Chaque opération importée reçoit une catégorie et un score de confiance. Sous 80 %, elle porte la mention « à vérifier » ; le filtre du même nom, en haut des transactions, les réunit.
@@ -81,6 +91,19 @@ Contrôle des 40 relevés de `exports_bruts/`, si les données sont dans `data/`
 ```
 docker compose run --rm -v "${PWD}/data:/projet/data:ro" app pytest -s tests/test_exports_bruts.py
 ```
+
+## Contenu du dépôt
+
+| Dossier | Contenu |
+|---|---|
+| `app/` | Application Django : comptes, import, transactions, corrections, plafonds, tableau de bord |
+| `ml/` | Audit, nettoyage, entraînement, prévision, rejeu des corrections |
+| `modeles/` | Modèle entraîné et effets de mois, lus par l'application |
+| `notebooks/` | Exploration, analyse d'erreurs, comparaison des prévisions |
+| `predictions/` | Les 3 fichiers CSV notés |
+| `tests/` | Tests pytest et relevés inventés |
+| `docs/` | Rapport, décisions, audit, évaluations, schéma de la base, consignes et relectures |
+| `data/` | À créer : données fournies, jamais versionnées |
 
 ## Données
 
@@ -122,13 +145,24 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/03_prevision.ipynb
 
 ## Utilisation de l'IA
 
+Outils : Claude et Claude Code (Anthropic). **L'étudiant décide** : chaque règle de nettoyage et chaque choix de méthode est validé par lui (`docs/decisions.md`, D-01 à D-31).
+
 | Outil | Usage | Parties concernées |
 |---|---|---|
-| Claude (Anthropic) | Préparation du dépôt, explications | Structure, .gitignore, README |
-| Claude Code (Anthropic) | Écriture du code, des tests et de la documentation, à partir de consignes ; propositions de nettoyage soumises à validation | Audit, nettoyage et exploration des données (`ml/audit.py`, `ml/nettoyage.py`, `ml/exploration.py`, `ml/libelles.py`, `ml/config.py`), `notebooks/01_exploration.ipynb`, `tests/test_audit.py`, `tests/test_nettoyage.py`, `tests/test_exploration.py`, `docs/` |
-| Claude Code (Anthropic) | Écriture de la baseline, du modèle et de son évaluation, lecture et classement des erreurs, à partir de consignes ; méthode validée par l'étudiant (D-16, D-17) | `ml/regles.py`, `ml/categorisation.py`, `ml/evaluer.py`, `ml/entrainer.py`, `notebooks/02_categorisation.ipynb`, `tests/test_categorisation.py`, `docs/evaluation_categorisation.md` |
-| Claude Code (Anthropic) | Écriture de la correction apprise et du rejeu, à partir de consignes ; méthode validée par l'étudiant (D-20 à D-24) | `ml/preferences.py`, `ml/rejouer.py`, `app/depenses/corrections.py` et ses pages, `tests/test_preferences.py`, `tests/test_corrections.py` |
-| Claude Code (Anthropic) | Écriture de la prévision, de son évaluation et de sa page, à partir de consignes ; méthode validée par l'étudiant (D-12, D-25, D-26) | `ml/prevision.py`, `ml/prevoir.py`, `app/depenses/previsions.py` et sa page, `notebooks/03_prevision.ipynb`, `tests/test_prevision.py`, `tests/test_previsions_application.py`, `docs/evaluation_prevision.md` |
-| Claude Code (Anthropic) | Écriture des plafonds, des alertes, du tableau de bord et des relevés inventés d'`awa`, à partir de consignes ; règles validées par l'étudiant (D-27 à D-30) | `app/depenses/plafonds.py`, `app/depenses/tableau.py` et leurs pages, `app/depenses/demo/`, `tests/test_plafonds.py`, `tests/test_tableau.py` |
-| Claude Code (Anthropic) | Écriture du design (téléphone, tablette, ordinateur, mode nuit), à partir d'une maquette validée par l'étudiant, puis de la recherche, de l'export CSV, du graphique des mois et d'« Annuler » (D-31) | `app/static/`, `app/templates/`, `tests/test_design.py`, `tests/test_ajouts.py` |
-| Claude Code (Anthropic) | Écriture de l'application, à partir de consignes | Docker, `app/` (comptes, schéma, transactions, import des relevés, classement des opérations), `tests/test_application.py`, `tests/test_classement.py`, `tests/test_releves.py`, `tests/test_import.py`, `tests/test_exports_bruts.py`, relevés inventés (`tests/donnees/`, `docs/fichiers_exemple/`), `docs/schema.md` |
+| Claude | Préparation du dépôt, rédaction des consignes, vérification des résultats, explication du code | Structure, `.gitignore`, `README.md`, `docs/consignes/`, `docs/planning.md` |
+| Claude Code | Écriture du code, des tests et de la documentation, à partir de ces consignes | Tout le dépôt, en détail ci-dessous |
+| Claude Code, session séparée | Relecture, sans modifier le code ni les tests | `docs/revues/` |
+
+Détail de ce que Claude Code a écrit :
+
+| Sujet | Fichiers | Décisions de l'étudiant |
+|---|---|---|
+| Audit, nettoyage, exploration | `ml/audit.py`, `ml/nettoyage.py`, `ml/exploration.py`, `ml/libelles.py`, `ml/config.py`, `notebooks/01_exploration.ipynb`, `tests/test_audit.py`, `tests/test_nettoyage.py`, `tests/test_exploration.py` | D-02 à D-10 |
+| Catégorisation : baseline, modèle, évaluation, lecture et classement des erreurs | `ml/regles.py`, `ml/categorisation.py`, `ml/evaluer.py`, `ml/entrainer.py`, `ml/erreurs.py`, `notebooks/02_categorisation.ipynb`, `tests/test_categorisation.py` | D-16 à D-19 |
+| Correction apprise et rejeu | `ml/preferences.py`, `ml/rejouer.py`, `app/depenses/corrections.py` et ses pages, `tests/test_preferences.py`, `tests/test_corrections.py` | D-20 à D-24 |
+| Prévision | `ml/prevision.py`, `ml/prevoir.py`, `app/depenses/previsions.py` et sa page, `notebooks/03_prevision.ipynb`, `tests/test_prevision.py`, `tests/test_previsions_application.py` | D-12, D-25, D-26 |
+| Plafonds, alertes, tableau de bord | `app/depenses/plafonds.py`, `app/depenses/tableau.py` et leurs pages, `tests/test_plafonds.py`, `tests/test_tableau.py` | D-27 à D-30 |
+| Design, recherche, export CSV, graphique des mois, « Annuler » | `app/static/`, `app/templates/`, `tests/test_design.py`, `tests/test_ajouts.py` | D-31, maquette choisie |
+| Comptes, base, import, classement des opérations | Docker, le reste de `app/`, `tests/test_application.py`, `tests/test_classement.py`, `tests/test_releves.py`, `tests/test_import.py`, `tests/test_exports_bruts.py` | D-01, D-13 à D-15 |
+| Relevés inventés | `app/depenses/demo/`, `tests/donnees/`, `docs/fichiers_exemple/` | |
+| Documents | `README.md`, `docs/` : rapport, décisions, évaluations, schéma | |
